@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#d97706" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)" />
+  <rect x="32" y="32" width="448" height="448" rx="96" fill="none" stroke="#f59e0b" stroke-width="4" stroke-opacity="0.3" />
+  
+  <!-- Archive folder / document icon -->
+  <path d="M128 160C128 142.327 142.327 128 160 128H234.343C242.83 128 250.969 131.372 256.971 137.373L285.029 165.431C291.031 171.433 299.17 174.804 307.657 174.804H352C369.673 174.804 384 189.131 384 206.804V352C384 369.673 369.673 384 352 384H160C142.327 384 128 369.673 128 352V160Z" fill="#1e293b" stroke="url(#goldGrad)" stroke-width="18" stroke-linejoin="round" />
+  
+  <!-- Optical scanner ray -->
+  <line x1="160" y1="260" x2="352" y2="260" stroke="#f59e0b" stroke-width="8" stroke-linecap="round" />
+  <line x1="180" y1="290" x2="332" y2="290" stroke="#38bdf8" stroke-width="6" stroke-linecap="round" opacity="0.8" />
+  <line x1="200" y1="320" x2="312" y2="320" stroke="#38bdf8" stroke-width="6" stroke-linecap="round" opacity="0.6" />
+  
+  <!-- Badge circle with checkmark/AI node -->
+  <circle cx="340" cy="180" r="32" fill="url(#goldGrad)" />
+  <path d="M328 180L336 188L352 172" stroke="#0f172a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

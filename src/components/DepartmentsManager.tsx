@@ -13,8 +13,9 @@ import {
   ChevronDown,
   ChevronUp,
 } from 'lucide-react';
-import { Department, OrgDepartment } from '../types';
+import { Department, OrgDepartment, SystemUser } from '../types';
 import { ArchiveStorage } from '../services/storage';
+import { hasUnifiedPermission } from '../services/unifiedPermissions';
 import {
   flattenDepartmentsTree,
   getChildDepartments,
@@ -23,16 +24,21 @@ import {
 } from '../utils/departmentTree';
 
 interface DepartmentsManagerProps {
+  currentUser?: SystemUser;
   orgDepartments: OrgDepartment[];
   departments: Department[];
   onRefresh: () => void;
 }
 
 export const DepartmentsManager: React.FC<DepartmentsManagerProps> = ({
+  currentUser,
   orgDepartments,
   departments,
   onRefresh,
 }) => {
+  const canCreate = !currentUser || hasUnifiedPermission(currentUser, 'departments', 'create');
+  const canEdit = !currentUser || hasUnifiedPermission(currentUser, 'departments', 'edit');
+  const canDelete = !currentUser || hasUnifiedPermission(currentUser, 'departments', 'delete');
   // --- 1. إنشاء وإدارة الأقسام (كيانات تنظيمية مستقلة وليست مجلدات) ---
   const [newOrgDeptName, setNewOrgDeptName] = useState('');
   const [isCreatingOrgDept, setIsCreatingOrgDept] = useState(false);
@@ -88,6 +94,10 @@ export const DepartmentsManager: React.FC<DepartmentsManagerProps> = ({
   // 1. إنشاء قسم جديد
   const handleAddOrgDepartment = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!canCreate) {
+      setOrgError('ليس لديك صلاحية إنشاء أقسام جديدة.');
+      return;
+    }
     setOrgError('');
     const trimmed = newOrgDeptName.trim();
     if (!trimmed) {
@@ -118,6 +128,10 @@ export const DepartmentsManager: React.FC<DepartmentsManagerProps> = ({
 
   // 2. تعديل اسم قسم
   const handleSaveOrgEdit = async (id: string) => {
+    if (!canEdit) {
+      setOrgError('ليس لديك صلاحية تعديل أسماء الأقسام.');
+      return;
+    }
     const trimmed = editingOrgName.trim();
     if (!trimmed) return;
     setOrgError('');
@@ -133,6 +147,10 @@ export const DepartmentsManager: React.FC<DepartmentsManagerProps> = ({
 
   // 3. حذف قسم (والمجلدات التابعة له)
   const handleConfirmDeleteOrg = async (id: string) => {
+    if (!canDelete) {
+      setOrgError('ليس لديك صلاحية حذف الأقسام.');
+      return;
+    }
     setOrgError('');
     try {
       await ArchiveStorage.deleteOrgDepartment(id);
@@ -149,6 +167,10 @@ export const DepartmentsManager: React.FC<DepartmentsManagerProps> = ({
   // 4. إنشاء مجلد رئيسي داخل قسم محدد
   const handleAddFolderToOrg = async (e: React.FormEvent, orgId: string) => {
     e.preventDefault();
+    if (!canCreate) {
+      setFolderError('ليس لديك صلاحية إنشاء المجلدات.');
+      return;
+    }
     setFolderError('');
 
     const trimmed = newFolderName.trim();
@@ -177,6 +199,10 @@ export const DepartmentsManager: React.FC<DepartmentsManagerProps> = ({
 
   // 5. إنشاء مجلد فرعي مباشر تحت مجلد داخل القسم
   const handleSaveInlineSubFolder = async (parentDept: Department) => {
+    if (!canCreate) {
+      setFolderError('ليس لديك صلاحية إنشاء المجلدات الفرعية.');
+      return;
+    }
     setFolderError('');
     const trimmed = subFolderName.trim();
     if (!trimmed) {
@@ -203,6 +229,10 @@ export const DepartmentsManager: React.FC<DepartmentsManagerProps> = ({
 
   // 6. تعديل اسم مجلد
   const handleSaveFolderEdit = async (id: string) => {
+    if (!canEdit) {
+      setFolderError('ليس لديك صلاحية تعديل أسماء المجلدات.');
+      return;
+    }
     const trimmed = editingFolderName.trim();
     if (!trimmed) return;
     setFolderError('');
@@ -218,6 +248,10 @@ export const DepartmentsManager: React.FC<DepartmentsManagerProps> = ({
 
   // 7. حذف مجلد
   const handleConfirmDeleteFolder = async (id: string) => {
+    if (!canDelete) {
+      setFolderError('ليس لديك صلاحية حذف المجلدات.');
+      return;
+    }
     setFolderError('');
     try {
       await ArchiveStorage.deleteDepartment(id);
@@ -230,6 +264,10 @@ export const DepartmentsManager: React.FC<DepartmentsManagerProps> = ({
 
   // 8. ربط مجلد سابق بقسم
   const handleAssignFolderToOrg = async (folder: Department, targetOrgId: string) => {
+    if (!canEdit) {
+      setFolderError('ليس لديك صلاحية نقل أو ربط المجلدات.');
+      return;
+    }
     if (!targetOrgId) return;
     setFolderError('');
     try {
@@ -318,42 +356,46 @@ export const DepartmentsManager: React.FC<DepartmentsManagerProps> = ({
               </>
             ) : (
               <>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (isAddingSub) {
-                      setAddingSubForId(null);
-                      setSubFolderName('');
-                    } else {
-                      setAddingSubForId(dept.id);
-                      setSubFolderName('');
-                      setFolderError('');
-                    }
-                  }}
-                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition flex items-center gap-1 ${
-                    isAddingSub
-                      ? 'bg-amber-500 text-slate-950'
-                      : 'bg-slate-800 hover:bg-amber-500/20 text-amber-300 border border-slate-700 hover:border-amber-500/40'
-                  }`}
-                  title="إضافة مجلد فرعي داخل هذا المجلد"
-                >
-                  <FolderPlus className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">مجلد فرعي</span>
-                </button>
+                {canCreate && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (isAddingSub) {
+                        setAddingSubForId(null);
+                        setSubFolderName('');
+                      } else {
+                        setAddingSubForId(dept.id);
+                        setSubFolderName('');
+                        setFolderError('');
+                      }
+                    }}
+                    className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition flex items-center gap-1 ${
+                      isAddingSub
+                        ? 'bg-amber-500 text-slate-950'
+                        : 'bg-slate-800 hover:bg-amber-500/20 text-amber-300 border border-slate-700 hover:border-amber-500/40'
+                    }`}
+                    title="إضافة مجلد فرعي داخل هذا المجلد"
+                  >
+                    <FolderPlus className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">مجلد فرعي</span>
+                  </button>
+                )}
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEditingFolderId(dept.id);
-                    setEditingFolderName(dept.name);
-                  }}
-                  className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition"
-                  title="تعديل اسم المجلد"
-                >
-                  <Edit2 className="w-3.5 h-3.5" />
-                </button>
+                {canEdit && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingFolderId(dept.id);
+                      setEditingFolderName(dept.name);
+                    }}
+                    className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition"
+                    title="تعديل اسم المجلد"
+                  >
+                    <Edit2 className="w-3.5 h-3.5" />
+                  </button>
+                )}
 
-                {confirmDeleteFolderId === dept.id ? (
+                {canDelete && (confirmDeleteFolderId === dept.id ? (
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
@@ -384,7 +426,7 @@ export const DepartmentsManager: React.FC<DepartmentsManagerProps> = ({
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
-                )}
+                ))}
               </>
             )}
           </div>
@@ -434,7 +476,7 @@ export const DepartmentsManager: React.FC<DepartmentsManagerProps> = ({
   };
 
   return (
-    <div className="space-y-5 max-w-5xl mx-auto text-right">
+    <div className="space-y-5 w-full max-w-[1220px] mx-auto text-right">
       {/* شريط العنوان + نموذج إنشاء قسم جديد */}
       <div className="p-5 rounded-2xl bg-[#142238] border border-slate-800 space-y-4 shadow-xl">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -443,9 +485,6 @@ export const DepartmentsManager: React.FC<DepartmentsManagerProps> = ({
               <Building2 className="w-5 h-5 text-amber-400" />
               <span>إدارة الأقسام والمجلدات</span>
             </h2>
-            <p className="text-xs text-slate-400 mt-1">
-              أنشئ <strong>الأقسام</strong> التنظيمية أولاً (كل قسم يمثل إدارة أو شعبة مستقلة وليس مجلداً)، ومن داخل كل قسم أضف <strong>المجلدات</strong> الخاصة به بضغطة زر.
-            </p>
           </div>
 
           <div className="flex items-center gap-2 text-xs">
@@ -458,29 +497,31 @@ export const DepartmentsManager: React.FC<DepartmentsManagerProps> = ({
           </div>
         </div>
 
-        <form
-          onSubmit={handleAddOrgDepartment}
-          className="pt-3 border-t border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5"
-        >
-          <div className="flex-1 relative">
-            <Building2 className="w-4 h-4 text-amber-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="text"
-              value={newOrgDeptName}
-              onChange={(e) => setNewOrgDeptName(e.target.value)}
-              placeholder="اكتب اسم القسم الجديد (مثال: القسم المالي، الموارد البشرية، القسم القانوني...)"
-              className="w-full pr-10 pl-4 py-2.5 rounded-xl bg-[#0a121e] border border-slate-700 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-amber-500 font-medium"
-            />
-          </div>
-          <button
-            type="submit"
-            disabled={isCreatingOrgDept}
-            className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-slate-950 font-extrabold text-xs transition flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap shadow"
+        {canCreate && (
+          <form
+            onSubmit={handleAddOrgDepartment}
+            className="pt-3 border-t border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5"
           >
-            <Plus className="w-4 h-4" />
-            <span>إنشاء قسم جديد</span>
-          </button>
-        </form>
+            <div className="flex-1 relative">
+              <Building2 className="w-4 h-4 text-amber-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={newOrgDeptName}
+                onChange={(e) => setNewOrgDeptName(e.target.value)}
+                placeholder="اكتب اسم القسم الجديد (مثال: القسم المالي، الموارد البشرية، القسم القانوني...)"
+                className="w-full pr-10 pl-4 py-2.5 rounded-xl bg-[#0a121e] border border-slate-700 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-amber-500 font-medium"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={isCreatingOrgDept}
+              className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-slate-950 font-extrabold text-xs transition flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap shadow"
+            >
+              <Plus className="w-4 h-4" />
+              <span>إنشاء قسم جديد</span>
+            </button>
+          </form>
+        )}
 
         {(orgError || folderError) && (
           <div className="p-2.5 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-200 text-xs flex items-center justify-between gap-2">
@@ -594,42 +635,46 @@ export const DepartmentsManager: React.FC<DepartmentsManagerProps> = ({
                       </>
                     ) : (
                       <>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setCollapsedOrgIds((prev) => ({ ...prev, [org.id]: false }));
-                            if (isAddingHere) {
-                              setAddingFolderOrgId(null);
-                              setNewFolderName('');
-                            } else {
-                              setAddingFolderOrgId(org.id);
-                              setNewFolderName('');
-                              setFolderError('');
-                            }
-                          }}
-                          className={`px-3.5 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 shadow-sm ${
-                            isAddingHere
-                              ? 'bg-slate-800 text-amber-300 border border-amber-500/50'
-                              : 'bg-amber-500 hover:bg-amber-400 text-slate-950'
-                          }`}
-                        >
-                          <FolderPlus className="w-4 h-4" />
-                          <span>{isAddingHere ? 'إغلاق الإضافة' : 'إضافة مجلد لهذا القسم'}</span>
-                        </button>
+                        {canCreate && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setCollapsedOrgIds((prev) => ({ ...prev, [org.id]: false }));
+                              if (isAddingHere) {
+                                setAddingFolderOrgId(null);
+                                setNewFolderName('');
+                              } else {
+                                setAddingFolderOrgId(org.id);
+                                setNewFolderName('');
+                                setFolderError('');
+                              }
+                            }}
+                            className={`px-3.5 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 shadow-sm ${
+                              isAddingHere
+                                ? 'bg-slate-800 text-amber-300 border border-amber-500/50'
+                                : 'bg-amber-500 hover:bg-amber-400 text-slate-950'
+                            }`}
+                          >
+                            <FolderPlus className="w-4 h-4" />
+                            <span>{isAddingHere ? 'إغلاق الإضافة' : 'إضافة مجلد لهذا القسم'}</span>
+                          </button>
+                        )}
 
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setEditingOrgId(org.id);
-                            setEditingOrgName(org.name);
-                          }}
-                          className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition"
-                          title="تعديل اسم القسم"
-                        >
-                          <Edit2 className="w-4 h-4" />
-                        </button>
+                        {canEdit && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingOrgId(org.id);
+                              setEditingOrgName(org.name);
+                            }}
+                            className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition"
+                            title="تعديل اسم القسم"
+                          >
+                            <Edit2 className="w-4 h-4" />
+                          </button>
+                        )}
 
-                        {confirmDeleteOrgId === org.id ? (
+                        {canDelete && (confirmDeleteOrgId === org.id ? (
                           <div className="flex items-center gap-1">
                             <button
                               type="button"
@@ -660,7 +705,7 @@ export const DepartmentsManager: React.FC<DepartmentsManagerProps> = ({
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
-                        )}
+                        ))}
 
                         <button
                           type="button"
@@ -729,7 +774,7 @@ export const DepartmentsManager: React.FC<DepartmentsManagerProps> = ({
                     {orgFolders.length === 0 ? (
                       <div className="p-6 text-center text-xs text-slate-400 flex flex-col sm:flex-row items-center justify-center gap-2.5">
                         <span>لا توجد مجلدات داخل هذا القسم حالياً.</span>
-                        {!isAddingHere && (
+                        {!isAddingHere && canCreate && (
                           <button
                             type="button"
                             onClick={() => {
@@ -791,7 +836,7 @@ export const DepartmentsManager: React.FC<DepartmentsManagerProps> = ({
                   </div>
 
                   <div className="flex items-center gap-2">
-                    {orgDepartments.length > 0 && depth === 0 && (
+                    {canEdit && orgDepartments.length > 0 && depth === 0 && (
                       <>
                         <select
                           value={selectedTargetOrg}
@@ -819,7 +864,7 @@ export const DepartmentsManager: React.FC<DepartmentsManagerProps> = ({
                       </>
                     )}
 
-                    {confirmDeleteFolderId === dept.id ? (
+                    {canDelete && (confirmDeleteFolderId === dept.id ? (
                       <div className="flex items-center gap-1">
                         <button
                           type="button"
@@ -845,7 +890,7 @@ export const DepartmentsManager: React.FC<DepartmentsManagerProps> = ({
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
-                    )}
+                    ))}
                   </div>
                 </div>
               );

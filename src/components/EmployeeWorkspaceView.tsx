@@ -1299,10 +1299,10 @@ export const EmployeeWorkspaceView: React.FC<EmployeeWorkspaceViewProps> = ({
                         type="button"
                         disabled={isScanning || isSaving}
                         onClick={() => void handleDirectScan(true)}
-                        className="px-3.5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs transition flex items-center gap-1.5"
+                        className="px-3.5 py-2.5 rounded-xl bg-[#1b3a4b] hover:bg-[#234b60] border border-amber-400/30 text-white font-bold text-xs transition flex items-center gap-1.5"
                         title="إضافة وجه ثاني لدمجه في نفس الصورة"
                       >
-                        <Plus className="w-4 h-4" />
+                        <Plus className="w-4 h-4 text-amber-300" />
                         <span>إضافة وجه ثاني</span>
                       </button>
                     )}
@@ -1319,7 +1319,7 @@ export const EmployeeWorkspaceView: React.FC<EmployeeWorkspaceViewProps> = ({
                       type="button"
                       disabled={isExtractingId || isSaving}
                       onClick={() => void runIdExtraction(scannedImages, true)}
-                      className="px-3.5 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 text-xs font-bold transition flex items-center gap-1.5 disabled:opacity-60"
+                      className="px-3.5 py-1.5 rounded-xl bg-[#1b3a4b]/70 hover:bg-[#1b3a4b] border border-amber-500/40 text-amber-300 text-xs font-bold transition flex items-center gap-1.5 disabled:opacity-60"
                     >
                       <Sparkles className={`w-3.5 h-3.5 ${isExtractingId ? 'animate-pulse' : ''}`} />
                       <span>
@@ -1332,22 +1332,22 @@ export const EmployeeWorkspaceView: React.FC<EmployeeWorkspaceViewProps> = ({
                 </div>
 
                 {isExtractingId && (
-                  <div className="p-3 rounded-xl bg-sky-950/70 border border-sky-500/40 text-sky-200 text-xs flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-sky-400 animate-pulse shrink-0" />
+                  <div className="p-3 rounded-xl bg-[#1b3a4b]/60 border border-amber-500/40 text-amber-200 text-xs flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-amber-400 animate-pulse shrink-0" />
                     <span>جاري قراءة الاسم الثلاثي ورقم الهوية من الصورة تلقائياً...</span>
                   </div>
                 )}
 
                 {extractNotice && (
-                  <div className="p-3 rounded-xl bg-sky-950/60 border border-sky-500/40 text-sky-200 text-xs flex items-center justify-between gap-2">
+                  <div className="p-3 rounded-xl bg-[#1b3a4b]/60 border border-amber-500/40 text-amber-200 text-xs flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <Sparkles className="w-4 h-4 text-sky-400 shrink-0" />
+                      <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />
                       <span>{extractNotice}</span>
                     </div>
                     <button
                       type="button"
                       onClick={() => setExtractNotice('')}
-                      className="text-sky-300 hover:text-white text-[11px] font-bold"
+                      className="text-amber-300 hover:text-white text-[11px] font-bold"
                     >
                       إخفاء
                     </button>
@@ -1421,7 +1421,7 @@ export const EmployeeWorkspaceView: React.FC<EmployeeWorkspaceViewProps> = ({
                             <button
                               type="button"
                               onClick={() => void handleRotateScannedImage(idx)}
-                              className="p-1.5 rounded bg-slate-800/90 hover:bg-sky-500 text-white"
+                              className="p-1.5 rounded bg-slate-800/90 hover:bg-amber-500 hover:text-slate-950 text-white"
                               title="تدوير 90 درجة"
                             >
                               <RotateCw className="w-3.5 h-3.5" />
@@ -1456,7 +1456,7 @@ export const EmployeeWorkspaceView: React.FC<EmployeeWorkspaceViewProps> = ({
                           type="button"
                           disabled={isScanning || isSaving}
                           onClick={() => void handleDirectScan(true)}
-                          className="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-60 text-white font-bold text-xs transition flex items-center gap-1.5"
+                          className="px-4 py-2.5 rounded-xl bg-[#1b3a4b] hover:bg-[#234b60] border border-amber-400/30 disabled:opacity-60 text-white font-bold text-xs transition flex items-center gap-1.5"
                         >
                           <Plus className="w-4 h-4" />
                           <span>إضافة وجه ثاني (بنفس الصورة)</span>
@@ -1590,7 +1590,7 @@ export const EmployeeWorkspaceView: React.FC<EmployeeWorkspaceViewProps> = ({
                   disabled={isLoadingMyScans}
                   className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs transition flex items-center gap-1.5 whitespace-nowrap shrink-0"
                 >
-                  <RefreshCw className={`w-3.5 h-3.5 text-sky-400 ${isLoadingMyScans ? 'animate-spin' : ''}`} />
+                  <RefreshCw className={`w-3.5 h-3.5 text-amber-400 ${isLoadingMyScans ? 'animate-spin' : ''}`} />
                   <span>تحديث</span>
                 </button>
 
@@ -1666,7 +1666,7 @@ export const EmployeeWorkspaceView: React.FC<EmployeeWorkspaceViewProps> = ({
                 <button
                   type="submit"
                   disabled={isSearching}
-                  className="flex-1 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 disabled:opacity-60 text-white font-bold text-xs transition flex items-center justify-center gap-1"
+                  className="flex-1 px-3 py-1.5 rounded-lg bg-[#1b3a4b] hover:bg-[#234b60] border border-amber-400/30 disabled:opacity-60 text-white font-bold text-xs transition flex items-center justify-center gap-1"
                 >
                   <Search className="w-3.5 h-3.5" />
                   <span>{isSearching ? 'جاري...' : 'بحث'}</span>
@@ -1749,7 +1749,7 @@ export const EmployeeWorkspaceView: React.FC<EmployeeWorkspaceViewProps> = ({
                                 doc.fileType === 'transfers'
                                   ? 'bg-amber-500/20 text-amber-300'
                                   : doc.fileType === 'travelers'
-                                  ? 'bg-sky-500/20 text-sky-300'
+                                  ? 'bg-[#1b3a4b] text-amber-300 border border-amber-500/30'
                                   : 'bg-emerald-500/20 text-emerald-300'
                               }`}
                             >
@@ -1764,7 +1764,7 @@ export const EmployeeWorkspaceView: React.FC<EmployeeWorkspaceViewProps> = ({
                               <button
                                 type="button"
                                 onClick={() => void handleOpenDocument(doc)}
-                                className="px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-[11px] font-bold transition inline-flex items-center gap-1.5"
+                                className="px-3 py-1.5 rounded-lg bg-[#1b3a4b] hover:bg-[#234b60] text-amber-300 border border-amber-500/40 text-[11px] font-bold transition inline-flex items-center gap-1.5"
                               >
                                 <Eye className="w-3.5 h-3.5" />
                                 <span>معاينة الصورة</span>
@@ -1955,7 +1955,7 @@ export const EmployeeWorkspaceView: React.FC<EmployeeWorkspaceViewProps> = ({
                               doc.fileType === 'transfers'
                                 ? 'bg-amber-500/20 text-amber-300'
                                 : doc.fileType === 'travelers'
-                                ? 'bg-sky-500/20 text-sky-300'
+                                ? 'bg-[#1b3a4b] text-amber-300 border border-amber-500/30'
                                 : 'bg-emerald-500/20 text-emerald-300'
                             }`}
                           >
@@ -1970,7 +1970,7 @@ export const EmployeeWorkspaceView: React.FC<EmployeeWorkspaceViewProps> = ({
                             <button
                               type="button"
                               onClick={() => void handleOpenDocument(doc)}
-                              className="px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-[11px] font-bold transition inline-flex items-center gap-1.5"
+                              className="px-3 py-1.5 rounded-lg bg-[#1b3a4b] hover:bg-[#234b60] text-amber-300 border border-amber-500/40 text-[11px] font-bold transition inline-flex items-center gap-1.5"
                             >
                               <Eye className="w-3.5 h-3.5" />
                               <span>معاينة الصورة</span>
@@ -2063,7 +2063,7 @@ export const EmployeeWorkspaceView: React.FC<EmployeeWorkspaceViewProps> = ({
                 <div className="text-sm font-bold text-white flex items-center gap-2">
                   <ImageIcon className="w-4 h-4 text-amber-400" />
                   <span>{previewDoc.documentLabel}</span>
-                  <span className="font-mono text-xs text-sky-400">
+                  <span className="font-mono text-xs text-amber-400">
                     ({previewDoc.docId})
                   </span>
                 </div>
@@ -2075,7 +2075,7 @@ export const EmployeeWorkspaceView: React.FC<EmployeeWorkspaceViewProps> = ({
                 <button
                   type="button"
                   onClick={() => void handlePrintDoc(previewDoc)}
-                  className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold flex items-center gap-1.5"
+                  className="px-3 py-1.5 rounded-lg bg-[#1b3a4b] hover:bg-[#234b60] border border-amber-400/30 text-white text-xs font-bold flex items-center gap-1.5"
                 >
                   <Printer className="w-3.5 h-3.5" />
                   <span>طباعة</span>

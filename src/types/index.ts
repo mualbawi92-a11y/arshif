@@ -26,6 +26,8 @@ export interface DeviceSettings {
   defaultScannerId: string;
   defaultScannerName?: string;
   networkScannerUrl?: string;
+  regulaServiceUrl?: string;
+  regulaEnabled?: boolean;
   defaultPrinterName: string;
   defaultCameraId: string;
   defaultCameraLabel?: string;
@@ -98,6 +100,77 @@ export type UserRole = 'admin' | 'employee';
 
 export type EmployeeFileType = string;
 
+export type TransferDocStage =
+  | 'sender_id'
+  | 'recipient_id'
+  | 'issue_doc'
+  | 'payout_doc'
+  | 'receipt'
+  | 'client_personal'
+  | '';
+
+export type DocumentScanSource =
+  | 'regula'
+  | 'scanner'
+  | 'camera'
+  | 'upload_pdf'
+  | 'upload_image'
+  | 'receipt'
+  | '';
+
+export type SectionActionKey = 'view' | 'create' | 'edit' | 'delete' | 'print';
+
+export interface SectionActionPerms {
+  view: boolean;
+  create: boolean;
+  edit: boolean;
+  delete: boolean;
+  print: boolean;
+}
+
+export interface GlobalBranch {
+  id: string;
+  name: string;
+  slug?: string;
+  address?: string;
+  phone?: string;
+  isDefault?: boolean;
+}
+
+export interface GlobalSystemSettings {
+  primaryDomain: string;
+  serverHost: string;
+  serverPort: number;
+  protocol: 'http' | 'https';
+  apiBaseUrl: string;
+  networkMode: 'local_lan' | 'domain_wan' | 'hybrid';
+  corsAllowedOrigins: string[];
+  syncIntervalMs: number;
+  sslEnabled: boolean;
+  sslCertPath: string;
+  sslKeyPath: string;
+  enforceHttps: boolean;
+  regulaServiceUrl: string;
+  scannerBridgeUrl: string;
+  aiOcrEndpoint: string;
+  branches: GlobalBranch[];
+  companyName: string;
+  companyPhone: string;
+  companyAddress: string;
+  companyLogo: string;
+  updatedAt: string;
+}
+
+export interface LedgerScreenActionPerms {
+  view: boolean;
+  create: boolean;
+  edit: boolean;
+  delete: boolean;
+  cancel: boolean;
+  print: boolean;
+  viewLog: boolean;
+}
+
 export interface UserPermissions {
   canAccessTransfers: boolean;
   canAccessTravelers: boolean;
@@ -106,14 +179,31 @@ export interface UserPermissions {
   canArchiveDocuments: boolean;
   canScan: boolean;
   canSearchSharedArchive: boolean;
+  canAccessSmartLedger?: boolean;
+  canViewSensitiveDocs?: boolean;
+  canAddTransferDocs?: boolean;
+  canDeleteSensitiveDocs?: boolean;
+  canManageArchiveFolders?: boolean;
+  canViewAuditLogs?: boolean;
+  ledgerScreens?: string[];
+  sectionPermissions?: Record<string, SectionActionPerms>;
 }
+
+export type AccountKind = 'staff' | 'agent';
 
 export interface SystemUser {
   id: string;
   username: string;
   displayName: string;
   role: UserRole;
+  accountKind?: AccountKind;
   active: boolean;
+  branchId?: string;
+  branchName?: string;
+  linkedCashBoxId?: string;
+  linkedCashBoxName?: string;
+  linkedAgentId?: string;
+  linkedAgentName?: string;
   permissions: UserPermissions;
   createdAt: string;
 }
@@ -134,5 +224,68 @@ export interface IdArchiveDocument {
   mimeType?: string;
   relativePath: string;
   pageCount: number;
+  transferId?: string;
+  transferCode?: string;
+  clientAccountId?: string;
+  clientName?: string;
+  clientPhone?: string;
+  phone?: string;
+  docStage?: TransferDocStage;
+  transferStage?: string;
+  documentType?: string;
+  dateOfBirth?: string;
+  expiryDate?: string;
+  nationality?: string;
+  scanSource?: DocumentScanSource;
+  operationAt?: string;
+  linkedClientFolderId?: string;
+  linkedTransferFolderId?: string;
+  notes?: string;
 }
+
+export interface StagedTransferDocument {
+  localId: string;
+  dataUrl: string;
+  originalDataUrl?: string;
+  fileName: string;
+  mimeType: string;
+  docStage: TransferDocStage;
+  documentLabel: string;
+  documentType?: string;
+  fullName?: string;
+  idNumber?: string;
+  dateOfBirth?: string;
+  expiryDate?: string;
+  nationality?: string;
+  scanSource: DocumentScanSource;
+  pageCount: number;
+}
+
+export interface ExtractedIdentityData {
+  fullName: string;
+  idNumber: string;
+  documentType?: string;
+  dateOfBirth?: string;
+  expiryDate?: string;
+  nationality?: string;
+  portraitDataUrl?: string;
+  authenticityStatus?: 'valid' | 'warning' | 'unknown';
+  source: 'regula' | 'offline_ai' | 'ai';
+  faceRotationsNeeded?: number[];
+}
+
+export interface AuditLogRecord {
+  id: string;
+  actorUserId: string;
+  actorName: string;
+  actorRole: string;
+  actionType: string;
+  entityType: string;
+  entityId: string;
+  entityCode: string;
+  summary: string;
+  details: Record<string, any>;
+  createdAt: string;
+}
+
 

@@ -469,7 +469,7 @@ export const EmployeeArchiveExplorerView: React.FC<EmployeeArchiveExplorerViewPr
   };
 
   return (
-    <div className="space-y-4 max-w-5xl mx-auto text-right print:max-w-none print:space-y-0">
+    <div className="space-y-4 w-full flex-1 text-right print:max-w-none print:space-y-0">
       {/* نافذة مستعرض الملفات على غرار ويندوز — مطابقة تماماً لقسم سجل الكتب (الأقسام) */}
       <div className="no-print rounded-2xl bg-[#142238] border border-slate-800 shadow-2xl overflow-hidden">
         {/* شريط العنوان والمسار والبحث */}
@@ -868,7 +868,7 @@ export const EmployeeArchiveExplorerView: React.FC<EmployeeArchiveExplorerViewPr
                         </span>
 
                         {showOrgBadge && card.orgDeptName && (
-                          <span className="mt-1 px-2 py-0.5 rounded bg-slate-800/90 border border-slate-700 text-[10px] font-bold text-sky-300/90 max-w-full truncate">
+                          <span className="mt-1 px-2 py-0.5 rounded bg-slate-800/90 border border-slate-700 text-[10px] font-bold text-amber-300/90 max-w-full truncate">
                             {card.orgDeptName}
                           </span>
                         )}
@@ -930,12 +930,12 @@ export const EmployeeArchiveExplorerView: React.FC<EmployeeArchiveExplorerViewPr
                             >
                               <div className="px-4 py-3 bg-[#0a121e]/80 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
                                 <div className="flex items-center gap-2.5">
-                                  <div className="w-8 h-8 rounded-lg bg-sky-500/15 border border-sky-500/30 flex items-center justify-center shrink-0">
-                                    <Building2 className="w-4 h-4 text-sky-400" />
+                                  <div className="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0">
+                                    <Building2 className="w-4 h-4 text-amber-400" />
                                   </div>
                                   <h3 className="text-sm font-bold text-white flex items-center gap-2">
                                     <span>{idx + 1}. {org.name}</span>
-                                    <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-800 text-sky-300 border border-slate-700 tabular-nums">
+                                    <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-800 text-amber-300 border border-slate-700 tabular-nums">
                                       {cards.length} مجلد
                                     </span>
                                   </h3>
@@ -1152,7 +1152,7 @@ export const EmployeeArchiveExplorerView: React.FC<EmployeeArchiveExplorerViewPr
                                       doc.fileType === 'transfers'
                                         ? 'bg-amber-500/20 text-amber-300'
                                         : doc.fileType === 'travelers'
-                                        ? 'bg-sky-500/20 text-sky-300'
+                                        ? 'bg-[#1b3a4b] text-amber-300 border border-amber-500/30'
                                         : 'bg-emerald-500/20 text-emerald-300'
                                     }`}
                                   >
@@ -1180,7 +1180,7 @@ export const EmployeeArchiveExplorerView: React.FC<EmployeeArchiveExplorerViewPr
                                     <button
                                       type="button"
                                       onClick={() => void handleOpenDoc(doc)}
-                                      className="px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-[11px] font-bold transition inline-flex items-center gap-1.5"
+                                      className="px-3 py-1.5 rounded-lg bg-[#1b3a4b] hover:bg-[#234b60] text-amber-300 border border-amber-500/40 text-[11px] font-bold transition inline-flex items-center gap-1.5"
                                     >
                                       <Eye className="w-3.5 h-3.5" />
                                       <span>معاينة الصورة</span>
@@ -1257,7 +1257,7 @@ export const EmployeeArchiveExplorerView: React.FC<EmployeeArchiveExplorerViewPr
                               doc.fileType === 'transfers'
                                 ? 'bg-amber-500/20 text-amber-300'
                                 : doc.fileType === 'travelers'
-                                ? 'bg-sky-500/20 text-sky-300'
+                                ? 'bg-[#1b3a4b] text-amber-300 border border-amber-500/30'
                                 : 'bg-emerald-500/20 text-emerald-300'
                             }`}
                           >
@@ -1275,7 +1275,7 @@ export const EmployeeArchiveExplorerView: React.FC<EmployeeArchiveExplorerViewPr
                             <button
                               type="button"
                               onClick={() => void handleOpenDoc(doc)}
-                              className="px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-[11px] font-bold transition inline-flex items-center gap-1.5"
+                              className="px-3 py-1.5 rounded-lg bg-[#1b3a4b] hover:bg-[#234b60] text-amber-300 border border-amber-500/40 text-[11px] font-bold transition inline-flex items-center gap-1.5"
                             >
                               <Eye className="w-3.5 h-3.5" />
                               <span>معاينة الصورة</span>
@@ -1326,7 +1326,7 @@ export const EmployeeArchiveExplorerView: React.FC<EmployeeArchiveExplorerViewPr
                 <div className="text-sm font-bold text-white flex items-center gap-2">
                   <ImageIcon className="w-4 h-4 text-amber-400" />
                   <span>{previewDoc.documentLabel}</span>
-                  <span className="font-mono text-xs text-sky-400">
+                  <span className="font-mono text-xs text-amber-400">
                     ({previewDoc.docId})
                   </span>
                 </div>
@@ -1338,7 +1338,7 @@ export const EmployeeArchiveExplorerView: React.FC<EmployeeArchiveExplorerViewPr
                 <button
                   type="button"
                   onClick={() => void handlePrintDoc(previewDoc)}
-                  className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold flex items-center gap-1.5"
+                  className="px-3 py-1.5 rounded-lg bg-[#1b3a4b] hover:bg-[#234b60] border border-amber-400/30 text-white text-xs font-bold flex items-center gap-1.5"
                 >
                   <Printer className="w-3.5 h-3.5" />
                   <span>طباعة</span>

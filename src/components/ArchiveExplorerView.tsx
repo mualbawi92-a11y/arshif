@@ -17,7 +17,6 @@ import {
   LogOut,
   User,
 } from 'lucide-react';
-import archivalBackdrop from '../assets/images/archival_office_backdrop_1794988056185.jpg';
 import { ArchivedBook, Department, EmployeeFileType, IdArchiveDocument, OrgDepartment } from '../types';
 import { ArchiveStorage } from '../services/storage';
 import { AuthArchiveService, DatedArchiveFolderSummary } from '../services/authArchive';
@@ -48,6 +47,11 @@ interface ArchiveExplorerViewProps {
   departments: Department[];
   archivedBooks: ArchivedBook[];
   canManageFolders?: boolean;
+  canEditExplorer?: boolean;
+  canPrintExplorer?: boolean;
+  canDeleteBooks?: boolean;
+  canDeleteSensitiveDocs?: boolean;
+  startInSearchMode?: boolean;
   showDatedIdFolders?: boolean;
   onRefresh: () => void;
   onNavigateToArchive: (deptId?: string) => void;
@@ -59,6 +63,15 @@ interface ArchiveExplorerViewProps {
   backHandlerRef?: React.MutableRefObject<(() => boolean) | null>;
 }
 
+const DOC_STAGE_LABELS: Record<string, string> = {
+  sender_id: 'هوية المرسل',
+  recipient_id: 'هوية المستلم',
+  issue_doc: 'مستند إصدار',
+  payout_doc: 'مستند تسليم',
+  receipt: 'سند حوالة',
+  client_personal: 'مستند عميل',
+};
+
 export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
   userRole = 'admin',
   currentUser,
@@ -67,6 +80,11 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
   departments: rawDepartments,
   archivedBooks,
   canManageFolders = true,
+  canEditExplorer = canManageFolders,
+  canPrintExplorer = true,
+  canDeleteSensitiveDocs = false,
+  canDeleteBooks = userRole === 'admin' || canDeleteSensitiveDocs,
+  startInSearchMode = false,
   showDatedIdFolders = false,
   onRefresh,
   onNavigateToArchive,
@@ -78,13 +96,17 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
   backHandlerRef,
 }) => {
   const departments = rawDepartments;
-  const [bgFailed, setBgFailed] = useState(false);
-  const [selectedOrgId, setSelectedOrgId] = useState<string | null>(null);
+  const [selectedOrgId, setSelectedOrgId] = useState<string | null>(() =>
+    startInSearchMode ? '__search_all__' : null
+  );
   const [openDeptId, setOpenDeptId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchNumber, setSearchNumber] = useState('');
   const [searchSubject, setSearchSubject] = useState('');
   const [searchDate, setSearchDate] = useState('');
+  const [searchTransferCode, setSearchTransferCode] = useState('');
+  const [searchPhone, setSearchPhone] = useState('');
+  const [searchStage, setSearchStage] = useState('');
   const [deptFilter, setDeptFilter] = useState('');
   const [previewingBook, setPreviewingBook] = useState<ArchivedBook | null>(null);
   const [printPages, setPrintPages] = useState<string[]>([]);
@@ -102,6 +124,17 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
   );
   const [scanningTargetBook, setScanningTargetBook] = useState<ArchivedBook | null>(null);
   const pdfIframeRef = useRef<HTMLIFrameElement>(null);
+
+  // Delete sensitive ID document with audit reason
+  const [deleteDocTarget, setDeleteDocTarget] = useState<IdArchiveDocument | null>(null);
+  const [deleteDocReason, setDeleteDocReason] = useState('');
+  const [isDeletingDoc, setIsDeletingDoc] = useState(false);
+
+  useEffect(() => {
+    if (startInSearchMode) {
+      setSelectedOrgId('__search_all__');
+    }
+  }, [startInSearchMode]);
 
   useEffect(() => {
     if (orgDepartments.length > 0 && (!quickOrgDeptId || !orgDepartments.some((o) => o.id === quickOrgDeptId))) {
@@ -184,6 +217,10 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
   };
 
   const handlePrintIdDoc = async (doc: IdArchiveDocument) => {
+    if (!canPrintExplorer) {
+      setActionError('ليس لديك صلاحية طباعة المستندات من مستعرض الأرشيف.');
+      return;
+    }
     const isPdf =
       doc.mimeType === 'application/pdf' ||
       doc.pdfFilename.toLowerCase().endsWith('.pdf');
@@ -222,12 +259,24 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
   };
 
   const hasExplicitIdSearch = Boolean(
-    searchQuery.trim() || searchNumber.trim() || searchSubject.trim() || searchDate.trim()
+    searchQuery.trim() ||
+      searchNumber.trim() ||
+      searchSubject.trim() ||
+      searchDate.trim() ||
+      searchTransferCode.trim() ||
+      searchPhone.trim() ||
+      searchStage.trim()
   );
   const hasBookFieldFilters = Boolean(
     searchNumber.trim() || searchSubject.trim() || searchDate.trim() || deptFilter
   );
-  const hasAnySearch = Boolean(searchQuery.trim() || hasBookFieldFilters);
+  const hasAnySearch = Boolean(
+    searchQuery.trim() ||
+      hasBookFieldFilters ||
+      searchTransferCode.trim() ||
+      searchPhone.trim() ||
+      searchStage.trim()
+  );
 
   useEffect(() => {
     if (!showDatedIdFolders || userRole !== 'employee' || !hasExplicitIdSearch) {
@@ -254,6 +303,9 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
         q: combinedQ || undefined,
         folderId: targetFolder || undefined,
         dateFolder: targetDate || undefined,
+        transferCode: searchTransferCode.trim() || undefined,
+        phone: searchPhone.trim() || undefined,
+        docStage: searchStage.trim() || undefined,
       })
         .then((docs) => {
           if (!cancelled) {
@@ -284,6 +336,9 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
     searchNumber,
     searchSubject,
     searchDate,
+    searchTransferCode,
+    searchPhone,
+    searchStage,
     deptFilter,
     openDeptId,
     openArchiveDateFolder,
@@ -294,7 +349,35 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
     setSearchNumber('');
     setSearchSubject('');
     setSearchDate('');
+    setSearchTransferCode('');
+    setSearchPhone('');
+    setSearchStage('');
     setDeptFilter('');
+  };
+
+  const handleConfirmDeleteIdDoc = async () => {
+    if (!deleteDocTarget) return;
+    setIsDeletingDoc(true);
+    setActionError('');
+    try {
+      await AuthArchiveService.deleteDocument(
+        deleteDocTarget.docId,
+        deleteDocReason.trim() || 'حذف من متصفح الأرشيف'
+      );
+      setDatedDocs((prev) => prev.filter((d) => d.docId !== deleteDocTarget.docId));
+      setSharedSearchIdDocs((prev) => prev.filter((d) => d.docId !== deleteDocTarget.docId));
+      if (previewIdDoc?.docId === deleteDocTarget.docId) {
+        setPreviewIdDoc(null);
+      }
+      setDeleteDocTarget(null);
+      setDeleteDocReason('');
+      setPrintNotice('تم حذف المستند وتوثيق العملية في سجل التدقيق بنجاح.');
+      setTimeout(() => setPrintNotice(''), 4000);
+    } catch (err: any) {
+      setActionError(err?.message || 'تعذر حذف المستند');
+    } finally {
+      setIsDeletingDoc(false);
+    }
   };
 
   useEffect(() => {
@@ -312,6 +395,10 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
   }, [printPages]);
 
   const handlePrintBook = async (book: ArchivedBook) => {
+    if (!canPrintExplorer) {
+      setActionError('ليس لديك صلاحية طباعة الكتب المؤرشفة.');
+      return;
+    }
     if (!book.attachmentDataUrl) return;
 
     setPrintingBookId(book.id);
@@ -371,6 +458,11 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
   const orphanBooks = archivedBooks.filter((b) => !validDeptIds.has(b.departmentId));
 
   const handleConfirmDeleteBook = async (id: string) => {
+    if (!canDeleteBooks) {
+      setActionError('ليس لديك صلاحية حذف الكتب المؤرشفة.');
+      setConfirmDeleteBookId(null);
+      return;
+    }
     setActionError('');
     try {
       await ArchiveStorage.deleteArchivedBook(id);
@@ -383,6 +475,10 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
   };
 
   const handleAttachScanToBook = async (images: string[], pageCount: number) => {
+    if (!canEditExplorer) {
+      setActionError('ليس لديك صلاحية إرفاق صور أو تعديل الكتب.');
+      return;
+    }
     if (!scanningTargetBook || images.length === 0) return;
     setActionError('');
     try {
@@ -585,7 +681,7 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
 
   const getIdDocBadgeClasses = (fileType: string): string => {
     if (fileType === 'transfers') return 'bg-amber-500/20 text-amber-300';
-    if (fileType === 'travelers') return 'bg-sky-500/20 text-sky-300';
+    if (fileType === 'travelers') return 'bg-[#1b3a4b] text-amber-200 border border-amber-400/30';
     return 'bg-emerald-500/20 text-emerald-300';
   };
 
@@ -593,11 +689,26 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
     if (selectedDeptScope && !selectedDeptScope.has(doc.fileType)) return false;
     if (searchDate.trim() && doc.dateFolder !== searchDate.trim()) return false;
 
+    const txCodeQ = normalizeForSearch(searchTransferCode);
+    if (txCodeQ && !normalizeForSearch(doc.transferCode).includes(txCodeQ)) {
+      return false;
+    }
+
+    const phoneQ = normalizeForSearch(searchPhone);
+    if (phoneQ && !normalizeForSearch(doc.phone).includes(phoneQ)) {
+      return false;
+    }
+
+    if (searchStage.trim() && (doc.transferStage || '') !== searchStage.trim()) {
+      return false;
+    }
+
     const numQ = normalizeForSearch(searchNumber);
     if (
       numQ &&
       !normalizeForSearch(doc.idNumber).includes(numQ) &&
-      !normalizeForSearch(doc.docId).includes(numQ)
+      !normalizeForSearch(doc.docId).includes(numQ) &&
+      !normalizeForSearch(doc.transferCode).includes(numQ)
     ) {
       return false;
     }
@@ -606,6 +717,7 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
     if (
       subjQ &&
       !normalizeForSearch(doc.fullName).includes(subjQ) &&
+      !normalizeForSearch(doc.clientName).includes(subjQ) &&
       !normalizeForSearch(doc.documentLabel).includes(subjQ) &&
       !normalizeForSearch(doc.scannedByName).includes(subjQ)
     ) {
@@ -616,6 +728,10 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
       const hit =
         normalizeForSearch(doc.idNumber).includes(normalizedQuery) ||
         normalizeForSearch(doc.fullName).includes(normalizedQuery) ||
+        normalizeForSearch(doc.clientName).includes(normalizedQuery) ||
+        normalizeForSearch(doc.transferCode).includes(normalizedQuery) ||
+        normalizeForSearch(doc.phone).includes(normalizedQuery) ||
+        normalizeForSearch(doc.nationality).includes(normalizedQuery) ||
         normalizeForSearch(doc.documentLabel).includes(normalizedQuery) ||
         normalizeForSearch(doc.docId).includes(normalizedQuery) ||
         normalizeForSearch(doc.scannedByName).includes(normalizedQuery) ||
@@ -748,7 +864,12 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
     orphanDatedFolders.length > 0;
 
   useEffect(() => {
-    if (selectedOrgId && selectedOrgId !== '__other__' && !validOrgIdsSet.has(selectedOrgId)) {
+    if (
+      selectedOrgId &&
+      selectedOrgId !== '__other__' &&
+      selectedOrgId !== '__search_all__' &&
+      !validOrgIdsSet.has(selectedOrgId)
+    ) {
       setSelectedOrgId(null);
     }
     if (selectedOrgId === '__other__' && orgDepartments.length > 0 && !hasOtherTab) {
@@ -757,7 +878,7 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
   }, [orgDepartments, hasOtherTab, selectedOrgId]);
 
   const activeOrgObj =
-    selectedOrgId && selectedOrgId !== '__other__'
+    selectedOrgId && selectedOrgId !== '__other__' && selectedOrgId !== '__search_all__'
       ? orgDepartments.find((o) => o.id === selectedOrgId) || null
       : null;
 
@@ -826,7 +947,7 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
       className={
         showTopOrgOptions
           ? 'flex-1 flex flex-col text-right print:block'
-          : 'space-y-4 max-w-5xl w-full mx-auto text-right print:max-w-none print:space-y-0'
+          : 'space-y-4 w-full flex-1 text-right print:max-w-none print:space-y-0'
       }
     >
       {/* نافذة مستعرض الملفات */}
@@ -834,12 +955,12 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
         className={
           showTopOrgOptions
             ? 'no-print flex-1 flex flex-col'
-            : 'explorer-home-theme no-print rounded-2xl bg-[#24566e]/72 backdrop-blur-md border border-white/25 shadow-2xl overflow-visible text-white ml-[-50px] mr-[-50px]'
+            : 'fin-window explorer-home-theme no-print rounded-2xl border border-[#adb9c2] shadow-2xl overflow-visible text-[#071115]'
         }
       >
         {/* شريط العنوان والمسار والفلاتر: يظهر عند الدخول إلى قسم أو مجلد فقط */}
         {!showTopOrgOptions && (
-        <div className="p-4 bg-[#1e4a60]/75 border-b border-white/20 rounded-t-2xl space-y-3">
+        <div className="fin-window-header p-4 rounded-t-2xl space-y-3">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0 flex-wrap">
               {showBackButton || onNavigateBack ? (
@@ -850,10 +971,10 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
                       onNavigateBack?.();
                     }
                   }}
-                  className="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold transition flex items-center gap-1.5 shrink-0"
+                  className="fin-btn-dark px-3 py-2 rounded-xl border border-white/20 text-white text-xs font-bold transition flex items-center gap-1.5 shrink-0 cursor-pointer"
                   title={showBackButton ? 'رجوع للمستوى السابق' : 'رجوع للصفحة السابقة'}
                 >
-                  <ArrowRight className="w-4 h-4 text-white" />
+                  <ArrowRight className="w-4 h-4 text-[#2ee6d5]" />
                   <span className="text-white">رجوع</span>
                 </button>
               ) : null}
@@ -1162,6 +1283,52 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
                 </div>
               )}
             </div>
+
+            {/* فلاتر البحث المتقدمة للحوالات والعملاء */}
+            <div className="lg:col-span-4">
+              <label className="block text-[11px] font-bold text-amber-300/90 mb-1">
+                بحث برقم الحوالة (MTCN / Code):
+              </label>
+              <input
+                type="text"
+                value={searchTransferCode}
+                onChange={(e) => setSearchTransferCode(e.target.value)}
+                placeholder="مثال: SL-849-201"
+                className="w-full px-3 py-1.5 rounded-lg bg-[#142238] border border-slate-700 text-xs text-white placeholder-slate-500 font-mono focus:outline-none focus:border-amber-500"
+              />
+            </div>
+
+            <div className="lg:col-span-4">
+              <label className="block text-[11px] font-bold text-amber-300/90 mb-1">
+                بحث برقم الهاتف:
+              </label>
+              <input
+                type="text"
+                value={searchPhone}
+                onChange={(e) => setSearchPhone(e.target.value)}
+                placeholder="07xxxxxxxxx"
+                className="w-full px-3 py-1.5 rounded-lg bg-[#142238] border border-slate-700 text-xs text-white placeholder-slate-500 font-mono focus:outline-none focus:border-amber-500"
+              />
+            </div>
+
+            <div className="lg:col-span-4">
+              <label className="block text-[11px] font-bold text-amber-300/90 mb-1">
+                نوع المستند / المرحلة:
+              </label>
+              <select
+                value={searchStage}
+                onChange={(e) => setSearchStage(e.target.value)}
+                className="w-full px-3 py-1.5 rounded-lg bg-[#142238] border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500"
+              >
+                <option value="">الكل (جميع الوثائق)</option>
+                <option value="sender_id">هوية المرسل</option>
+                <option value="recipient_id">هوية المستلم</option>
+                <option value="issue_doc">مستند إصدار حوالة</option>
+                <option value="payout_doc">مستند تسليم حوالة</option>
+                <option value="receipt">سند / وصل حوالة</option>
+                <option value="client_personal">مستند عميل</option>
+              </select>
+            </div>
           </div>
 
           {/* نموذج إضافة مجلد / مجلد فرعي سريع داخل المستعرض */}
@@ -1298,10 +1465,18 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
                     {idDocsInOpenDateFolder.map((doc) => (
                       <tr key={doc.docId} className="hover:bg-slate-800/40 transition">
                         <td className="py-3 px-4 font-mono tabular-nums font-bold text-amber-400 whitespace-nowrap">
-                          {doc.idNumber || doc.docId}
+                          <div>{doc.idNumber || doc.docId}</div>
+                          {doc.transferCode && (
+                            <div className="text-[10px] text-amber-300 font-mono">حوالة: {doc.transferCode}</div>
+                          )}
                         </td>
                         <td className="py-3 px-4 font-bold text-slate-100 max-w-[230px] truncate">
-                          {doc.fullName || doc.documentLabel || '—'}
+                          <div>{doc.fullName || doc.documentLabel || '—'}</div>
+                          {doc.transferStage && (
+                            <div className="text-[10px] text-emerald-300 font-normal">
+                              {DOC_STAGE_LABELS[doc.transferStage] || doc.transferStage}
+                            </div>
+                          )}
                         </td>
                         <td className="py-3 px-4 whitespace-nowrap">
                           <span
@@ -1323,20 +1498,34 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
                             <button
                               type="button"
                               onClick={() => void handleOpenIdDoc(doc)}
-                              className="px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-[11px] font-bold transition inline-flex items-center gap-1.5"
+                              className="px-3 py-1.5 rounded-lg bg-[#1b3a4b] hover:bg-[#142238] text-amber-200 border border-amber-400/40 text-[11px] font-bold transition inline-flex items-center gap-1.5"
                             >
-                              <Eye className="w-3.5 h-3.5" />
-                              <span>معاينة الصورة</span>
+                              <Eye className="w-3.5 h-3.5 text-amber-300" />
+                              <span>معاينة</span>
                             </button>
-                            <button
-                              type="button"
-                              onClick={() => void handlePrintIdDoc(doc)}
-                              className="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-[11px] font-bold transition inline-flex items-center gap-1"
-                              title="طباعة الصورة مباشرة"
-                            >
-                              <Printer className="w-3.5 h-3.5" />
-                              <span>طباعة</span>
-                            </button>
+                            {canPrintExplorer && (
+                              <button
+                                type="button"
+                                onClick={() => void handlePrintIdDoc(doc)}
+                                className="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-[11px] font-bold transition inline-flex items-center gap-1"
+                                title="طباعة الصورة مباشرة"
+                              >
+                                <Printer className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                            {canDeleteSensitiveDocs && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setDeleteDocTarget(doc);
+                                  setDeleteDocReason('');
+                                }}
+                                className="px-2 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 border border-rose-500/40 text-[11px] font-bold transition inline-flex items-center"
+                                title="حذف المستند"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
                           </div>
                         </td>
                         <td className="py-3 px-4 text-center whitespace-nowrap">
@@ -1363,42 +1552,41 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
             )}
           </div>
         ) : showTopOrgOptions ? (
-          /* واجهة الأقسام مطابقة تماماً للصفحة الرئيسية بطق الأصل (ملء الشاشة + شريط علوي + سهم رجوع + تذييل) */
-          <div className="options-home-canvas relative flex-1 flex flex-col overflow-hidden bg-gradient-to-br from-[#2a5971] via-[#1f475c] to-[#133040]">
-            {!bgFailed && (
-              <img
-                src={archivalBackdrop}
-                alt=""
-                aria-hidden="true"
-                referrerPolicy="no-referrer"
-                onError={() => setBgFailed(true)}
-                className="absolute inset-0 w-full h-full object-cover opacity-30 mix-blend-luminosity pointer-events-none select-none"
-              />
-            )}
+          /* واجهة الأقسام مطابقة تماماً للصفحة الرئيسية بنمط إصدار الحوالات (فحمي + ذهبي + فضي 3D) */
+          <div className="fin-theme options-home-canvas options-home-chrome f1-studio-backdrop relative flex-1 flex flex-col overflow-hidden">
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-br from-[#2d627d]/85 via-[#214b63]/88 to-[#132e3f]/94 pointer-events-none"
+              className="f1-studio-horizon-line absolute left-0 right-0 top-[42.8%] h-[3px] pointer-events-none"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background:
+                  'radial-gradient(ellipse 80% 18% at 72% 43%, rgba(234, 239, 236, 0.24) 0%, rgba(189, 249, 242, 0.14) 36%, transparent 72%)',
+              }}
             />
 
-            {/* الشريط العلوي مطابق تماماً للصفحة الرئيسية مع سهم رجوع للصفحة السابقة */}
-            <header className="no-print relative z-10 px-5 sm:px-8 pt-5 pb-2 flex items-center justify-between gap-4">
+            {/* الشريط العلوي مطابق للشريط الكاربوني وخط السباق بتروناس/فضي/فولت */}
+            <header className="no-print fin-dark-chrome f1-carbon-chrome relative z-10 px-5 sm:px-8 py-3 shadow-md flex items-center justify-between gap-4">
+              <span aria-hidden="true" className="f1-racing-border absolute bottom-0 left-0 right-0 h-[3px] pointer-events-none" />
               <div className="flex items-center gap-3 min-w-0">
                 <button
                   type="button"
                   onClick={() => onNavigateBack?.()}
                   title="رجوع للصفحة السابقة"
-                  className="h-10 px-3.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 text-white flex items-center gap-1.5 text-xs font-bold transition whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                  className="h-9 px-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white flex items-center gap-1.5 text-xs font-bold transition whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00d2be]"
                 >
-                  <ArrowRight className="w-4 h-4 shrink-0" />
+                  <ArrowRight className="w-4 h-4 shrink-0 text-[#2ee6d5]" />
                   <span>رجوع</span>
                 </button>
 
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-lg border border-amber-400/50 bg-[#183b4e]/85 text-amber-400 flex items-center justify-center shrink-0">
-                    <FolderArchive className="w-5 h-5 stroke-[2]" />
+                  <div className="fin-header-badge w-9 h-9 rounded-xl flex items-center justify-center shrink-0">
+                    <FolderArchive className="w-5 h-5 stroke-[2.2]" />
                   </div>
                   <div className="leading-tight">
-                    <h1 className="text-base sm:text-lg font-extrabold text-white whitespace-nowrap">
+                    <h1 className="text-base sm:text-lg font-black text-white whitespace-nowrap">
                       محفوظات الأرشفة
                     </h1>
                   </div>
@@ -1412,16 +1600,16 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
                       type="button"
                       onClick={onNavigateToSettings}
                       title="الإعدادات والحساب"
-                      className="h-10 px-3.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 text-white flex items-center gap-2 transition shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                      className="h-9 px-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white flex items-center gap-2 transition shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00d2be]"
                     >
-                      <User className="w-4 h-4 shrink-0" />
+                      <User className="w-4 h-4 shrink-0 text-[#2ee6d5]" />
                       <span className="text-xs font-bold hidden sm:inline max-w-[140px] truncate">
                         {currentUser.username}
                       </span>
                     </button>
                   ) : (
-                    <div className="h-10 px-3.5 rounded-full bg-white/10 border border-white/20 text-white flex items-center gap-2 shrink-0">
-                      <User className="w-4 h-4 shrink-0" />
+                    <div className="h-9 px-3.5 rounded-xl bg-white/10 border border-white/15 text-white flex items-center gap-2 shrink-0">
+                      <User className="w-4 h-4 shrink-0 text-[#2ee6d5]" />
                       <span className="text-xs font-bold hidden sm:inline max-w-[140px] truncate">
                         {currentUser.username}
                       </span>
@@ -1434,7 +1622,7 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
                     type="button"
                     onClick={onLogout}
                     title="تسجيل الخروج"
-                    className="h-10 px-3.5 rounded-full bg-rose-500/20 hover:bg-rose-500/35 border border-rose-300/35 text-white flex items-center gap-1.5 text-xs font-bold transition whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
+                    className="fin-btn-danger h-9 px-3.5 rounded-xl text-white flex items-center gap-1.5 text-xs font-bold transition whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <LogOut className="w-4 h-4 shrink-0" />
                     <span className="hidden sm:inline">تسجيل الخروج</span>
@@ -1443,23 +1631,33 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
               </div>
             </header>
 
-            {/* المحتوى المركزي مطابق تماماً للصفحة الرئيسية: صندوق عداد الأقسام + شبكة بطاقات الأوبشنات البيضاء */}
+            {/* المحتوى المركزي: صندوق عداد الأقسام + شبكة البطاقات الفضية ثلاثية الأبعاد */}
             <main className="relative z-10 flex-1 flex flex-col items-center justify-center px-5 sm:px-8 py-8 sm:py-12 max-w-5xl w-full mx-auto space-y-10">
-              {/* صندوق عداد الأقسام */}
-              <div className="border border-white/30 bg-white/[0.06] backdrop-blur-sm rounded-2xl px-7 sm:px-10 py-3.5 flex items-center gap-5 shadow-lg shadow-black/15">
-                <span className="text-sm sm:text-lg font-bold text-white whitespace-nowrap">
-                  الأقسام بالسجل
-                </span>
-                <span className="w-px h-8 bg-white/30 shrink-0" aria-hidden="true" />
-                <span className="text-2xl sm:text-3xl font-black text-white font-mono tabular-nums">
-                  {orgDepartments.length}
-                </span>
-                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-amber-400 text-[#173a4c] flex items-center justify-center shrink-0 shadow-md">
-                  <FolderArchive className="w-5 h-5 stroke-[2.2]" />
+              {/* صندوق عداد الأقسام + زر البحث الشامل */}
+              <div className="flex flex-wrap items-center justify-center gap-4">
+                <div className="fin-total-dark rounded-2xl px-7 sm:px-10 py-3.5 flex items-center gap-5">
+                  <span className="text-sm sm:text-lg font-bold text-white whitespace-nowrap">
+                    الأقسام بالسجل
+                  </span>
+                  <span className="w-px h-8 bg-[#00d2be]/35 shrink-0" aria-hidden="true" />
+                  <span className="text-2xl sm:text-3xl font-black text-[#2ee6d5] font-mono tabular-nums">
+                    {orgDepartments.length}
+                  </span>
+                  <div className="fin-header-badge w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0">
+                    <FolderArchive className="w-5 h-5 stroke-[2.2]" />
+                  </div>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedOrgId('__search_all__')}
+                  className="fin-btn-gold px-5 py-3.5 rounded-2xl font-black text-xs sm:text-sm flex items-center gap-2 transition cursor-pointer"
+                >
+                  <Search className="w-4 h-4" />
+                  <span>بحث متقدم بالحوالات والهويات والكتب</span>
+                </button>
               </div>
 
-              {/* شبكة بطاقات الأقسام البيضاء بنفس تصميم أوبشنات الصفحة الرئيسية */}
+              {/* شبكة بطاقات الأقسام الفضية بنفس تصميم أوبشنات الصفحة الرئيسية */}
               <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-5 max-w-4xl w-full">
                 {orgDepartments.map((org, idx) => (
                   <button
@@ -1474,29 +1672,30 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
                       clearAllFilters();
                       setShowQuickSubForm(false);
                     }}
-                    className="group w-[142px] sm:w-[158px] h-[142px] sm:h-[150px] bg-white hover:bg-[#f8fafc] rounded-tr-2xl rounded-bl-2xl rounded-tl-[6px] rounded-br-[6px] shadow-[0_10px_28px_rgba(7,20,30,0.28)] hover:shadow-[0_14px_34px_rgba(7,20,30,0.38)] hover:-translate-y-1 active:translate-y-0 transition-all duration-150 p-4 flex flex-col items-center justify-center gap-3 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                    className="group relative w-[148px] sm:w-[168px] h-[142px] sm:h-[150px] bg-[linear-gradient(158deg,#f3f5f6_0%,#e2e6e8_34%,#cfd5d9_68%,#b9c2c8_100%)] hover:bg-[linear-gradient(158deg,#ffffff_0%,#eef2f4_34%,#dce2e6_72%,#c6cfd4_100%)] border border-[#7c8890]/55 border-t-[3.5px] border-t-[#00d2be] hover:border-t-[#42f0df] hover:border-[#00d2be] rounded-tl-[28px] rounded-br-[28px] rounded-tr-[4px] rounded-bl-[4px] shadow-[0_14px_28px_rgba(2,10,13,0.48),inset_0_1px_0_rgba(255,255,255,0.95)] hover:shadow-[0_18px_36px_rgba(2,10,13,0.6),0_0_0_1.5px_rgba(66,240,223,0.65)] hover:-translate-y-1 active:translate-y-0 transition-all duration-150 p-4 flex flex-col items-center justify-center gap-3 text-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d8f236] overflow-hidden"
                   >
+                    <span aria-hidden="true" className="f1-volt-dot absolute bottom-2.5 left-3 w-1.5 h-1.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-150" />
                     <div className="transform transition-transform duration-150 group-hover:scale-105">
                       {idx % 2 === 0 ? (
                         <svg viewBox="0 0 48 48" className="w-12 h-12" fill="none" aria-hidden="true">
-                          <rect x="8" y="10" width="12" height="28" rx="2" fill="#f59e0b" />
+                          <rect x="8" y="10" width="12" height="28" rx="2" fill="#00d2be" stroke="#071115" strokeWidth="1.6" />
                           <rect x="11" y="14" width="6" height="5" rx="1" fill="#ffffff" />
-                          <circle cx="14" cy="31" r="2.2" fill="#ffffff" />
-                          <rect x="24" y="10" width="13" height="28" rx="2" fill="#1b3a4b" />
-                          <rect x="27.5" y="14" width="6" height="5" rx="1" fill="#ffffff" />
+                          <circle cx="14" cy="31" r="2.2" fill="#071115" />
+                          <rect x="24" y="10" width="13" height="28" rx="2" fill="#13212a" />
+                          <rect x="27.5" y="14" width="6" height="5" rx="1" fill="#2ee6d5" />
                           <circle cx="30.5" cy="31" r="2.2" fill="#ffffff" />
-                          <path d="M6 40h34" stroke="#1b3a4b" strokeWidth="2.4" strokeLinecap="round" />
+                          <path d="M6 40h34" stroke="#13212a" strokeWidth="2.4" strokeLinecap="round" />
                         </svg>
                       ) : (
                         <svg viewBox="0 0 48 48" className="w-12 h-12" fill="none" aria-hidden="true">
-                          <rect x="9" y="10" width="13" height="13" rx="3" fill="#1b3a4b" />
-                          <rect x="26" y="10" width="13" height="13" rx="3" fill="#f59e0b" />
-                          <rect x="9" y="27" width="13" height="13" rx="3" fill="#1b3a4b" />
-                          <rect x="26" y="27" width="13" height="13" rx="3" stroke="#1b3a4b" strokeWidth="2.8" />
+                          <rect x="9" y="10" width="13" height="13" rx="3" fill="#13212a" />
+                          <rect x="26" y="10" width="13" height="13" rx="3" fill="#00d2be" stroke="#071115" strokeWidth="1.6" />
+                          <rect x="9" y="27" width="13" height="13" rx="3" fill="#13212a" />
+                          <rect x="26" y="27" width="13" height="13" rx="3" stroke="#13212a" strokeWidth="2.8" />
                         </svg>
                       )}
                     </div>
-                    <span className="text-xs sm:text-[13px] font-extrabold text-[#1b3a4b] leading-snug line-clamp-2">
+                    <span className="text-xs sm:text-[13px] font-black text-[#071115] leading-snug line-clamp-2">
                       {org.name}
                     </span>
                   </button>
@@ -1504,8 +1703,8 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
               </div>
             </main>
 
-            <footer className="no-print relative z-10 py-3.5 text-center text-[11px] text-white/60">
-              نظام الأرشفة الإلكترونية · إدارة الأقسام والسجل الموحد
+            <footer className="no-print relative z-10 py-3.5 text-center text-[11px] text-slate-400">
+              نظام الصيرفة والأرشفة الإلكترونية · إدارة الأقسام والسجل الموحد
             </footer>
           </div>
         ) : !openDeptId ? (
@@ -1804,26 +2003,28 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
                                         <button
                                           type="button"
                                           onClick={() => setPreviewingBook(book)}
-                                          className="px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-[11px] font-bold transition inline-flex items-center gap-1.5"
+                                          className="px-3 py-1.5 rounded-lg bg-[#1b3a4b] hover:bg-[#142238] text-amber-200 border border-amber-400/40 text-[11px] font-bold transition inline-flex items-center gap-1.5"
                                         >
-                                          <Eye className="w-3.5 h-3.5" />
+                                          <Eye className="w-3.5 h-3.5 text-amber-300" />
                                           <span>
                                             معاينة ({book.attachmentType === 'scanner' ? 'سكنر' : book.attachmentType === 'image' ? 'صورة' : 'PDF'})
                                           </span>
                                         </button>
 
-                                        <button
-                                          type="button"
-                                          disabled={printingBookId === book.id}
-                                          onClick={() => handlePrintBook(book)}
-                                          className="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-[11px] font-bold transition inline-flex items-center gap-1 disabled:opacity-50"
-                                          title="طباعة الكتاب مباشرة"
-                                        >
-                                          <Printer className="w-3.5 h-3.5" />
-                                          <span>{printingBookId === book.id ? '...' : 'طباعة'}</span>
-                                        </button>
+                                        {canPrintExplorer && (
+                                          <button
+                                            type="button"
+                                            disabled={printingBookId === book.id}
+                                            onClick={() => handlePrintBook(book)}
+                                            className="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-[11px] font-bold transition inline-flex items-center gap-1 disabled:opacity-50"
+                                            title="طباعة الكتاب مباشرة"
+                                          >
+                                            <Printer className="w-3.5 h-3.5" />
+                                            <span>{printingBookId === book.id ? '...' : 'طباعة'}</span>
+                                          </button>
+                                        )}
                                       </div>
-                                    ) : (
+                                    ) : canEditExplorer ? (
                                       <button
                                         type="button"
                                         onClick={() => setScanningTargetBook(book)}
@@ -1832,18 +2033,22 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
                                         <Scan className="w-3.5 h-3.5" />
                                         <span>سحب سكنر وإرفاق صورة</span>
                                       </button>
+                                    ) : (
+                                      <span className="text-[11px] text-slate-500">لا يوجد مرفق</span>
                                     )}
                                   </td>
                                   <td className="py-3 px-4 text-center whitespace-nowrap">
                                     <div className="flex items-center justify-center gap-1.5">
-                                      <button
-                                        type="button"
-                                        onClick={() => setScanningTargetBook(book)}
-                                        className="p-1.5 rounded-lg bg-slate-800 hover:bg-emerald-600 text-emerald-300 hover:text-white transition"
-                                        title="مسح صفحات من السكنر وربط صورة بالكتاب"
-                                      >
-                                        <Scan className="w-3.5 h-3.5" />
-                                      </button>
+                                      {canEditExplorer && (
+                                        <button
+                                          type="button"
+                                          onClick={() => setScanningTargetBook(book)}
+                                          className="p-1.5 rounded-lg bg-slate-800 hover:bg-emerald-600 text-emerald-300 hover:text-white transition"
+                                          title="مسح صفحات من السكنر وربط صورة بالكتاب"
+                                        >
+                                          <Scan className="w-3.5 h-3.5" />
+                                        </button>
+                                      )}
                                       {book.attachmentDataUrl && (
                                         <a
                                           href={book.attachmentDataUrl}
@@ -1854,7 +2059,7 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
                                           <Download className="w-3.5 h-3.5" />
                                         </a>
                                       )}
-                                      {confirmDeleteBookId === book.id ? (
+                                      {canDeleteBooks && (confirmDeleteBookId === book.id ? (
                                         <div className="inline-flex items-center gap-1">
                                           <button
                                             type="button"
@@ -1880,7 +2085,7 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
                                         >
                                           <Trash2 className="w-3.5 h-3.5" />
                                         </button>
-                                      )}
+                                      ))}
                                     </div>
                                   </td>
                                 </tr>
@@ -1895,7 +2100,7 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
 
                 {/* مؤشر تحميل البحث في المعاملات والهويات */}
                 {hasAnySearch && showDatedIdFolders && isSearchingIdDocs && (
-                  <div className="p-4 rounded-xl border border-slate-800 bg-[#0a121e] text-center text-xs text-sky-300 font-bold">
+                  <div className="p-4 rounded-xl border border-slate-800 bg-[#0a121e] text-center text-xs text-amber-300 font-bold">
                     جاري البحث في معاملات المجلدات المفعّلة...
                   </div>
                 )}
@@ -1904,7 +2109,7 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
                 {hasAnySearch && globalMatchingIdDocs.length > 0 && (
                   <div className="rounded-xl border border-slate-800 overflow-hidden bg-[#0a121e]">
                     <div className="px-4 py-3 bg-[#0e192a] border-b border-slate-800 flex items-center justify-between text-xs">
-                      <span className="font-bold text-sky-300">
+                      <span className="font-bold text-amber-300">
                         نتائج البحث في المعاملات والهويات المؤرخة ({globalMatchingIdDocs.length})
                       </span>
                       <button
@@ -1983,20 +2188,22 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => void handleOpenIdDoc(doc)}
-                                    className="px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-[11px] font-bold transition inline-flex items-center gap-1.5"
+                                    className="px-3 py-1.5 rounded-lg bg-[#1b3a4b] hover:bg-[#142238] text-amber-200 border border-amber-400/40 text-[11px] font-bold transition inline-flex items-center gap-1.5"
                                   >
-                                    <Eye className="w-3.5 h-3.5" />
+                                    <Eye className="w-3.5 h-3.5 text-amber-300" />
                                     <span>معاينة الصورة</span>
                                   </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => void handlePrintIdDoc(doc)}
-                                    className="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-[11px] font-bold transition inline-flex items-center gap-1"
-                                    title="طباعة الصورة مباشرة"
-                                  >
-                                    <Printer className="w-3.5 h-3.5" />
-                                    <span>طباعة</span>
-                                  </button>
+                                  {canPrintExplorer && (
+                                    <button
+                                      type="button"
+                                      onClick={() => void handlePrintIdDoc(doc)}
+                                      className="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-[11px] font-bold transition inline-flex items-center gap-1"
+                                      title="طباعة الصورة مباشرة"
+                                    >
+                                      <Printer className="w-3.5 h-3.5" />
+                                      <span>طباعة</span>
+                                    </button>
+                                  )}
                                 </div>
                               </td>
                               <td className="py-3 px-4 text-center whitespace-nowrap">
@@ -2108,7 +2315,7 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
             )}
 
             {hasAnySearch && showDatedIdFolders && isSearchingIdDocs && (
-              <div className="m-6 p-4 rounded-xl border border-slate-800 bg-[#0a121e] text-center text-xs text-sky-300 font-bold">
+              <div className="m-6 p-4 rounded-xl border border-slate-800 bg-[#0a121e] text-center text-xs text-amber-300 font-bold">
                 جاري البحث في المعاملات والهويات داخل هذا المجلد...
               </div>
             )}
@@ -2121,7 +2328,7 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
               >
                 <div className="rounded-xl border border-slate-800 overflow-hidden bg-[#0a121e]">
                   <div className="px-4 py-3 bg-[#0e192a] border-b border-slate-800 flex items-center justify-between text-xs">
-                    <span className="font-bold text-sky-300">
+                    <span className="font-bold text-amber-300">
                       نتائج البحث في المعاملات والهويات داخل هذا المجلد ({openFolderMatchingIdDocs.length})
                     </span>
                     <button
@@ -2183,20 +2390,22 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => void handleOpenIdDoc(doc)}
-                                  className="px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-[11px] font-bold transition inline-flex items-center gap-1.5"
+                                  className="px-3 py-1.5 rounded-lg bg-[#1b3a4b] hover:bg-[#142238] text-amber-200 border border-amber-400/40 text-[11px] font-bold transition inline-flex items-center gap-1.5"
                                 >
-                                  <Eye className="w-3.5 h-3.5" />
+                                  <Eye className="w-3.5 h-3.5 text-amber-300" />
                                   <span>معاينة الصورة</span>
                                 </button>
-                                <button
-                                  type="button"
-                                  onClick={() => void handlePrintIdDoc(doc)}
-                                  className="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-[11px] font-bold transition inline-flex items-center gap-1"
-                                  title="طباعة الصورة مباشرة"
-                                >
-                                  <Printer className="w-3.5 h-3.5" />
-                                  <span>طباعة</span>
-                                </button>
+                                {canPrintExplorer && (
+                                  <button
+                                    type="button"
+                                    onClick={() => void handlePrintIdDoc(doc)}
+                                    className="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-[11px] font-bold transition inline-flex items-center gap-1"
+                                    title="طباعة الصورة مباشرة"
+                                  >
+                                    <Printer className="w-3.5 h-3.5" />
+                                    <span>طباعة</span>
+                                  </button>
+                                )}
                               </div>
                             </td>
                             <td className="py-3 px-4 text-center whitespace-nowrap">
@@ -2315,26 +2524,28 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
                               <button
                                 type="button"
                                 onClick={() => setPreviewingBook(book)}
-                                className="px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-[11px] font-bold transition inline-flex items-center gap-1.5"
+                                className="px-3 py-1.5 rounded-lg bg-[#1b3a4b] hover:bg-[#142238] text-amber-200 border border-amber-400/40 text-[11px] font-bold transition inline-flex items-center gap-1.5"
                               >
-                                <Eye className="w-3.5 h-3.5" />
+                                <Eye className="w-3.5 h-3.5 text-amber-300" />
                                 <span>
                                   معاينة ({book.attachmentType === 'scanner' ? 'سكنر' : book.attachmentType === 'image' ? 'صورة' : 'PDF'})
                                 </span>
                               </button>
 
-                              <button
-                                type="button"
-                                disabled={printingBookId === book.id}
-                                onClick={() => handlePrintBook(book)}
-                                className="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-[11px] font-bold transition inline-flex items-center gap-1 disabled:opacity-50"
-                                title="طباعة الكتاب مباشرة"
-                              >
-                                <Printer className="w-3.5 h-3.5" />
-                                <span>{printingBookId === book.id ? '...' : 'طباعة'}</span>
-                              </button>
+                              {canPrintExplorer && (
+                                <button
+                                  type="button"
+                                  disabled={printingBookId === book.id}
+                                  onClick={() => handlePrintBook(book)}
+                                  className="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-[11px] font-bold transition inline-flex items-center gap-1 disabled:opacity-50"
+                                  title="طباعة الكتاب مباشرة"
+                                >
+                                  <Printer className="w-3.5 h-3.5" />
+                                  <span>{printingBookId === book.id ? '...' : 'طباعة'}</span>
+                                </button>
+                              )}
                             </div>
-                          ) : (
+                          ) : canEditExplorer ? (
                             <button
                               type="button"
                               onClick={() => setScanningTargetBook(book)}
@@ -2343,19 +2554,23 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
                               <Scan className="w-3.5 h-3.5" />
                               <span>سحب سكنر وإرفاق صورة</span>
                             </button>
+                          ) : (
+                            <span className="text-[11px] text-slate-500">لا يوجد مرفق</span>
                           )}
                         </td>
 
                         <td className="py-3 px-4 text-center whitespace-nowrap">
                           <div className="flex items-center justify-center gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => setScanningTargetBook(book)}
-                              className="p-1.5 rounded-lg bg-slate-800 hover:bg-emerald-600 text-emerald-300 hover:text-white transition"
-                              title="مسح صفحات من السكنر وربط صورة بالكتاب"
-                            >
-                              <Scan className="w-3.5 h-3.5" />
-                            </button>
+                            {canEditExplorer && (
+                              <button
+                                type="button"
+                                onClick={() => setScanningTargetBook(book)}
+                                className="p-1.5 rounded-lg bg-slate-800 hover:bg-emerald-600 text-emerald-300 hover:text-white transition"
+                                title="مسح صفحات من السكنر وربط صورة بالكتاب"
+                              >
+                                <Scan className="w-3.5 h-3.5" />
+                              </button>
+                            )}
                             {book.attachmentDataUrl && (
                               <a
                                 href={book.attachmentDataUrl}
@@ -2367,7 +2582,7 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
                               </a>
                             )}
 
-                            {confirmDeleteBookId === book.id ? (
+                            {canDeleteBooks && (confirmDeleteBookId === book.id ? (
                               <div className="inline-flex items-center gap-1">
                                 <button
                                   type="button"
@@ -2393,7 +2608,7 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
-                            )}
+                            ))}
                           </div>
                         </td>
                       </tr>
@@ -2408,9 +2623,9 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
 
       {/* نافذة المعاينة الكبيرة للمرفق */}
       {previewingBook && previewingBook.attachmentDataUrl && (
-        <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-4xl rounded-2xl bg-[#0f172a] border border-slate-700 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="p-4 bg-[#1e293b] border-b border-slate-800 flex items-center justify-between gap-4">
+        <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-[#0a1d29]/75 p-4 backdrop-blur-md">
+          <div className="w-full max-w-4xl rounded-2xl bg-[#1f4a60]/90 border border-white/25 shadow-2xl overflow-hidden flex flex-col max-h-[90vh] backdrop-blur-xl">
+            <div className="p-4 bg-[#183e52]/85 border-b border-white/20 flex items-center justify-between gap-4">
               <div className="min-w-0">
                 <h3 className="text-xs font-bold text-white truncate">
                   معاينة مرفق الكتاب رقم ({previewingBook.bookNumber}) · {previewingBook.bookSubject}
@@ -2421,15 +2636,17 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
-                <button
-                  type="button"
-                  disabled={printingBookId === previewingBook.id}
-                  onClick={() => handlePrintBook(previewingBook)}
-                  className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs flex items-center gap-1.5 disabled:opacity-50"
-                >
-                  <Printer className="w-3.5 h-3.5" />
-                  <span>{printingBookId === previewingBook.id ? 'جاري التجهيز...' : 'طباعة'}</span>
-                </button>
+                {canPrintExplorer && (
+                  <button
+                    type="button"
+                    disabled={printingBookId === previewingBook.id}
+                    onClick={() => handlePrintBook(previewingBook)}
+                    className="px-3 py-1.5 rounded-lg bg-[#1b3a4b] hover:bg-[#142238] text-white font-bold text-xs flex items-center gap-1.5 border border-amber-400/30 disabled:opacity-50"
+                  >
+                    <Printer className="w-3.5 h-3.5 text-amber-300" />
+                    <span>{printingBookId === previewingBook.id ? 'جاري التجهيز...' : 'طباعة'}</span>
+                  </button>
+                )}
                 <a
                   href={previewingBook.attachmentDataUrl}
                   download={previewingBook.attachmentFileName || `كتاب_${previewingBook.bookNumber}`}
@@ -2518,28 +2735,30 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
 
       {/* نافذة معاينة صورة الهوية المؤرخة */}
       {previewIdDoc && (
-        <div className="no-print fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#142238] border border-slate-700 rounded-2xl w-full max-w-4xl h-[85vh] flex flex-col overflow-hidden">
-            <div className="p-4 border-b border-slate-800 flex items-center justify-between gap-3">
+        <div className="no-print fixed inset-0 z-50 bg-[#0a1d29]/75 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-[#1f4a60]/90 border border-white/25 rounded-2xl w-full max-w-4xl h-[85vh] flex flex-col overflow-hidden shadow-2xl backdrop-blur-xl">
+            <div className="p-4 bg-[#183e52]/85 border-b border-white/20 flex items-center justify-between gap-3">
               <div>
                 <div className="text-sm font-bold text-white flex items-center gap-2">
                   <ImageIcon className="w-4 h-4 text-amber-400" />
                   <span>{previewIdDoc.documentLabel}</span>
-                  <span className="font-mono text-xs text-sky-400">({previewIdDoc.docId})</span>
+                  <span className="font-mono text-xs text-amber-300">({previewIdDoc.docId})</span>
                 </div>
                 <div className="text-[11px] text-slate-400 mt-0.5 font-mono">
                   {previewIdDoc.relativePath} · {previewIdDoc.scannedByName}
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => void handlePrintIdDoc(previewIdDoc)}
-                  className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold flex items-center gap-1.5"
-                >
-                  <Printer className="w-3.5 h-3.5" />
-                  <span>طباعة</span>
-                </button>
+                {canPrintExplorer && (
+                  <button
+                    type="button"
+                    onClick={() => void handlePrintIdDoc(previewIdDoc)}
+                    className="px-3 py-1.5 rounded-lg bg-[#1b3a4b] hover:bg-[#142238] text-white text-xs font-bold flex items-center gap-1.5 border border-amber-400/30"
+                  >
+                    <Printer className="w-3.5 h-3.5 text-amber-300" />
+                    <span>طباعة</span>
+                  </button>
+                )}
                 {previewIdBlobUrl && (
                   <a
                     href={previewIdBlobUrl}
@@ -2582,6 +2801,50 @@ export const ArchiveExplorerView: React.FC<ArchiveExplorerViewProps> = ({
                   className="max-w-full max-h-full object-contain rounded-lg shadow-xl"
                 />
               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* نافذة تأكيد حذف مستند حساس مع سبب التدقيق */}
+      {deleteDocTarget && (
+        <div className="no-print fixed inset-0 z-50 bg-[#0a1d29]/75 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-[#1f4a60]/90 border border-rose-400/45 rounded-2xl w-full max-w-md p-5 space-y-4 text-right shadow-2xl backdrop-blur-xl">
+            <h3 className="text-sm font-black text-rose-300">
+              تأكيد حذف مستند من الأرشيف ({deleteDocTarget.fullName || deleteDocTarget.docId})
+            </h3>
+            <p className="text-xs text-slate-300">
+              سيتم حذف الملف نهائياً وتوثيق عملية الحذف واسم الموظف والسبب في سجل التدقيق.
+            </p>
+            <div>
+              <label className="block text-[11px] font-bold text-slate-300 mb-1">سبب الحذف (اختياري):</label>
+              <input
+                type="text"
+                value={deleteDocReason}
+                onChange={(e) => setDeleteDocReason(e.target.value)}
+                placeholder="مثال: مسح مكرر أو صورة غير واضحة"
+                className="w-full px-3 py-2 rounded-xl bg-[#0a121e] border border-slate-700 text-xs text-white focus:outline-none focus:border-rose-500"
+              />
+            </div>
+            <div className="flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setDeleteDocTarget(null);
+                  setDeleteDocReason('');
+                }}
+                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold"
+              >
+                إلغاء
+              </button>
+              <button
+                type="button"
+                disabled={isDeletingDoc}
+                onClick={() => void handleConfirmDeleteIdDoc()}
+                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:opacity-60 text-white text-xs font-black"
+              >
+                {isDeletingDoc ? 'جاري الحذف...' : 'تأكيد الحذف'}
+              </button>
             </div>
           </div>
         </div>

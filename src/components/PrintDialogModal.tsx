@@ -103,7 +103,7 @@ export const PrintDialogModal: React.FC<PrintDialogModalProps> = ({
         {/* Header */}
         <div className="p-4 border-b border-slate-800 bg-[#1e293b] flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-sky-500/20 text-sky-400 border border-sky-500/40 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/40 flex items-center justify-center">
               <Printer className="w-5 h-5" />
             </div>
             <div>
@@ -173,14 +173,14 @@ export const PrintDialogModal: React.FC<PrintDialogModalProps> = ({
                       onClick={() => setSelectedPrinter(pr.name)}
                       className={`w-full p-3 rounded-xl border text-right transition flex items-center justify-between gap-2 ${
                         isSelected
-                          ? 'bg-[#1e3252] border-sky-400 ring-1 ring-sky-400/40'
+                          ? 'bg-[#1e3252] border-amber-400 ring-1 ring-amber-400/40'
                           : 'bg-[#0a121e] border-slate-800 hover:border-slate-700'
                       }`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         <Printer
                           className={`w-4 h-4 shrink-0 ${
-                            isSelected ? 'text-sky-400' : 'text-slate-400'
+                            isSelected ? 'text-amber-400' : 'text-slate-400'
                           }`}
                         />
                         <div className="min-w-0">
@@ -198,7 +198,7 @@ export const PrintDialogModal: React.FC<PrintDialogModalProps> = ({
                             افتراضية
                           </span>
                         )}
-                        {isSelected && <CheckCircle className="w-4 h-4 text-sky-400" />}
+                        {isSelected && <CheckCircle className="w-4 h-4 text-amber-400" />}
                       </div>
                     </button>
                   );
@@ -266,7 +266,7 @@ export const PrintDialogModal: React.FC<PrintDialogModalProps> = ({
                   type="button"
                   disabled={isPrinting || !selectedPrinter}
                   onClick={() => void handlePrintSelected(false)}
-                  className="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition inline-flex items-center gap-1.5 disabled:opacity-60"
+                  className="px-5 py-2 rounded-xl bg-[#1b3a4b] hover:bg-[#234b60] border border-amber-400/30 text-white text-xs font-bold transition inline-flex items-center gap-1.5 disabled:opacity-60"
                 >
                   {isPrinting ? (
                     <Loader2 className="w-4 h-4 animate-spin" />

@@ -218,7 +218,7 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
             }}
             className="mr-auto px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold inline-flex items-center gap-1"
           >
-            <Maximize2 className="w-3.5 h-3.5 text-sky-400" />
+            <Maximize2 className="w-3.5 h-3.5 text-amber-400" />
             <span>كامل الصورة</span>
           </button>
         </div>

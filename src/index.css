@@ -6,8 +6,17 @@
     border-color: rgba(255, 255, 255, 0.08);
   }
   
+  html,
+  body,
+  #root {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
   body {
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    overflow-x: hidden;
   }
 }
 
@@ -24,7 +33,7 @@
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(245, 158, 11, 0.5);
+  background: rgba(0, 210, 190, 0.5);
 }
 
 @media screen {
@@ -146,9 +155,9 @@
   [data-theme='classic-light'] .divide-slate-800\/80 > :not(:last-child) {
     border-color: #e2e8f0;
   }
-  [data-theme='classic-light'] .text-white:not(.bg-emerald-600):not(.bg-sky-600):not(.bg-rose-600):not(.bg-amber-600):not([class*='bg-emerald-6'] *):not([class*='bg-sky-6'] *):not([class*='bg-rose-6'] *):not(.options-home-canvas *):not(.options-home-chrome *):not(.explorer-home-theme *),
-  [data-theme='classic-light'] .text-slate-100,
-  [data-theme='classic-light'] .text-slate-200 {
+  [data-theme='classic-light'] .text-white:not(.bg-emerald-600):not(.bg-amber-600):not(.bg-rose-600):not(.bg-\[\#1b3a4b\]):not([class*='bg-emerald-6'] *):not([class*='bg-\[\#1b3a4b\]'] *):not([class*='bg-rose-6'] *):not(.options-home-canvas *):not(.options-home-chrome *):not(.explorer-home-theme *):not(.fin-portal-dropdown):not(.fin-portal-dropdown *):not(.fin-dark-chrome):not(.fin-dark-chrome *):not(.fin-window-header):not(.fin-window-header *):not(.fin-total-dark):not(.fin-total-dark *),
+  [data-theme='classic-light'] .text-slate-100:not(.fin-portal-dropdown *):not(.fin-dark-chrome *):not(.fin-window-header *):not(.fin-total-dark *),
+  [data-theme='classic-light'] .text-slate-200:not(.fin-portal-dropdown *):not(.fin-dark-chrome *):not(.fin-window-header *):not(.fin-total-dark *) {
     color: #0f172a;
   }
   [data-theme='classic-light'] .text-slate-300,
@@ -162,10 +171,6 @@
   [data-theme='classic-light'] .text-amber-300 {
     color: #b45309;
   }
-  [data-theme='classic-light'] .text-sky-300,
-  [data-theme='classic-light'] .text-sky-200 {
-    color: #0369a1;
-  }
   [data-theme='classic-light'] .text-emerald-400,
   [data-theme='classic-light'] .text-emerald-300,
   [data-theme='classic-light'] .text-emerald-400\/90 {
@@ -178,9 +183,6 @@
   }
   [data-theme='classic-light'] .bg-amber-950\/70 {
     background-color: #fef3c7;
-  }
-  [data-theme='classic-light'] .bg-sky-950\/50 {
-    background-color: #e0f2fe;
   }
   [data-theme='classic-light'] .bg-emerald-950\/80,
   [data-theme='classic-light'] .bg-emerald-950\/40 {
@@ -207,95 +209,595 @@
   }
   [data-theme='classic-light'] .options-home-chrome .text-amber-300,
   [data-theme='classic-light'] .options-home-chrome .text-amber-400 {
-    color: #fcd34d;
+    color: #2ee6d5;
   }
 
   .explorer-home-theme {
-    color-scheme: dark;
-    color: #ffffff;
-  }
-  [data-theme] .explorer-home-theme .text-white,
-  [data-theme] .explorer-home-theme .text-slate-100,
-  [data-theme] .explorer-home-theme .text-slate-200,
-  .explorer-home-theme .text-white,
-  .explorer-home-theme input,
-  .explorer-home-theme select {
-    color: #ffffff;
-  }
-  [data-theme] .explorer-home-theme .text-amber-300,
-  [data-theme] .explorer-home-theme .text-amber-400,
-  .explorer-home-theme .text-amber-300,
-  .explorer-home-theme .text-amber-400 {
-    color: #fcd34d;
-  }
-  [data-theme] .explorer-home-theme .text-slate-300 {
-    color: #f1f5f9;
-  }
-  [data-theme] .explorer-home-theme .text-slate-400,
-  [data-theme] .explorer-home-theme .text-slate-500 {
-    color: #e2e8f0;
-  }
-  [data-theme] .explorer-home-theme .text-slate-600 {
-    color: rgba(255, 255, 255, 0.5);
-  }
-  [data-theme] .explorer-home-theme .text-sky-300,
-  [data-theme] .explorer-home-theme .text-sky-400 {
-    color: #bae6fd;
-  }
-  [data-theme] .explorer-home-theme .text-emerald-300,
-  [data-theme] .explorer-home-theme .text-emerald-400 {
-    color: #6ee7b7;
-  }
-  [data-theme] .explorer-home-theme .text-rose-200,
-  [data-theme] .explorer-home-theme .text-rose-300,
-  [data-theme] .explorer-home-theme .text-rose-400 {
-    color: #fecdd3;
-  }
-  [data-theme] .explorer-home-theme .bg-\[\#142238\],
-  .explorer-home-theme .bg-\[\#142238\] {
-    background-color: rgba(46, 98, 124, 0.72);
-  }
-  [data-theme] .explorer-home-theme .bg-\[\#0e192a\],
-  .explorer-home-theme .bg-\[\#0e192a\] {
-    background-color: rgba(31, 74, 96, 0.82);
-  }
-  [data-theme] .explorer-home-theme .bg-\[\#0a121e\],
-  .explorer-home-theme .bg-\[\#0a121e\] {
-    background-color: rgba(26, 65, 85, 0.68);
-  }
-  [data-theme] .explorer-home-theme .bg-slate-800,
-  .explorer-home-theme .bg-slate-800 {
-    background-color: rgba(255, 255, 255, 0.14);
-  }
-  [data-theme] .explorer-home-theme .hover\:bg-slate-700:hover,
-  [data-theme] .explorer-home-theme .hover\:bg-slate-800\/40:hover,
-  [data-theme] .explorer-home-theme .hover\:bg-slate-800\/50:hover,
-  .explorer-home-theme .hover\:bg-slate-700:hover,
-  .explorer-home-theme .hover\:bg-slate-800\/40:hover,
-  .explorer-home-theme .hover\:bg-slate-800\/50:hover {
-    background-color: rgba(255, 255, 255, 0.18);
-  }
-  [data-theme] .explorer-home-theme .border-slate-800,
-  [data-theme] .explorer-home-theme .border-slate-800\/80,
-  [data-theme] .explorer-home-theme .border-slate-700,
-  .explorer-home-theme .border-slate-800,
-  .explorer-home-theme .border-slate-800\/80,
-  .explorer-home-theme .border-slate-700 {
-    border-color: rgba(255, 255, 255, 0.24);
-  }
-  [data-theme] .explorer-home-theme .divide-slate-800\/80 > :not(:last-child) {
-    border-color: rgba(255, 255, 255, 0.14);
-  }
-  [data-theme] .explorer-home-theme .placeholder-slate-400::placeholder,
-  [data-theme] .explorer-home-theme .placeholder-slate-500::placeholder,
-  .explorer-home-theme .placeholder-slate-400::placeholder,
-  .explorer-home-theme .placeholder-slate-500::placeholder {
-    color: rgba(255, 255, 255, 0.68);
+    color-scheme: light;
+    color: #071115;
+    background: linear-gradient(180deg, #f2f5f7 0%, #e1e7ec 100%);
+    border-color: #adb9c2;
   }
   .explorer-home-theme option,
   .explorer-home-theme optgroup {
-    background-color: #1f4c63;
+    background-color: #ffffff;
+    color: #071115;
+  }
+
+  /* ============================================================================
+     الثيم الموحد لجميع النوافذ والنوافذ المنبثقة (مطابق لشاشة الأرشيف الزجاجية)
+     ============================================================================ */
+  [data-theme] .unified-glass-theme,
+  .unified-glass-theme {
+    color-scheme: dark;
+    color: #f8fafc;
+  }
+
+  /* 1. إطارات النوافذ والبطاقات الرئيسية (زجاج تركوازي داكن شفاف مع ضبابية) */
+  [data-theme] .unified-glass-theme .bg-\[\#142238\],
+  [data-theme] .unified-glass-theme .bg-\[\#1e293b\],
+  [data-theme] .unified-glass-theme .bg-\[\#0f172a\],
+  [data-theme] .unified-glass-theme .bg-\[\#111c30\],
+  [data-theme] .unified-glass-theme .bg-\[\#142238\]\/90,
+  [data-theme] .unified-glass-theme .bg-white:not(.paper-sheet):not(.print-page):not(.options-home-canvas *),
+  [data-theme] .unified-glass-theme .bg-white\/95:not(.paper-sheet):not(.print-page),
+  [data-theme] .unified-glass-theme .bg-white\/90:not(.paper-sheet):not(.print-page),
+  [data-theme] .unified-glass-theme .bg-white\/80:not(.paper-sheet):not(.print-page),
+  [data-theme] .unified-glass-theme .bg-white\/70:not(.paper-sheet):not(.print-page),
+  [data-theme] .unified-glass-theme .bg-\[\#fbfdfc\],
+  .unified-glass-theme .bg-\[\#142238\],
+  .unified-glass-theme .bg-\[\#1e293b\],
+  .unified-glass-theme .bg-\[\#0f172a\],
+  .unified-glass-theme .bg-\[\#111c30\],
+  .unified-glass-theme .bg-white:not(.paper-sheet):not(.print-page):not(.options-home-canvas *),
+  .unified-glass-theme .bg-white\/90:not(.paper-sheet):not(.print-page),
+  .unified-glass-theme .bg-white\/80:not(.paper-sheet):not(.print-page),
+  .unified-glass-theme .bg-white\/70:not(.paper-sheet):not(.print-page),
+  .unified-glass-theme .bg-\[\#fbfdfc\] {
+    background-color: rgba(36, 86, 110, 0.72);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  /* 2. اللوحات الداخلية الغائرة ورؤوس الجداول والفلاتر */
+  [data-theme] .unified-glass-theme .bg-\[\#0e192a\],
+  [data-theme] .unified-glass-theme .bg-\[\#0e192a\]\/70,
+  [data-theme] .unified-glass-theme .bg-\[\#0e1828\]\/95,
+  [data-theme] .unified-glass-theme .bg-\[\#0e1828\]\/50,
+  [data-theme] .unified-glass-theme .bg-\[\#0c1424\],
+  [data-theme] .unified-glass-theme .bg-\[\#0a121e\],
+  [data-theme] .unified-glass-theme .bg-\[\#0a121e\]\/85,
+  [data-theme] .unified-glass-theme .bg-\[\#0a121e\]\/75,
+  [data-theme] .unified-glass-theme .bg-\[\#0b1526\],
+  [data-theme] .unified-glass-theme .bg-slate-950,
+  [data-theme] .unified-glass-theme .bg-slate-900,
+  [data-theme] .unified-glass-theme .bg-slate-900\/80,
+  [data-theme] .unified-glass-theme .bg-slate-900\/50,
+  [data-theme] .unified-glass-theme .bg-slate-50:not(.paper-sheet *):not(.print-page *),
+  [data-theme] .unified-glass-theme .bg-slate-50\/95:not(.paper-sheet *):not(.print-page *),
+  [data-theme] .unified-glass-theme .bg-slate-50\/90:not(.paper-sheet *):not(.print-page *),
+  [data-theme] .unified-glass-theme .bg-slate-50\/80:not(.paper-sheet *):not(.print-page *),
+  [data-theme] .unified-glass-theme .bg-slate-50\/70:not(.paper-sheet *):not(.print-page *),
+  [data-theme] .unified-glass-theme .bg-slate-50\/50:not(.paper-sheet *):not(.print-page *),
+  [data-theme] .unified-glass-theme .bg-slate-50\/40:not(.paper-sheet *):not(.print-page *),
+  [data-theme] .unified-glass-theme .bg-slate-100:not(.paper-sheet *):not(.print-page *),
+  [data-theme] .unified-glass-theme .bg-slate-100\/90:not(.paper-sheet *):not(.print-page *),
+  [data-theme] .unified-glass-theme .bg-slate-100\/80:not(.paper-sheet *):not(.print-page *),
+  [data-theme] .unified-glass-theme .bg-slate-100\/60:not(.paper-sheet *):not(.print-page *),
+  [data-theme] .unified-glass-theme .bg-slate-200:not(.paper-sheet *):not(.print-page *),
+  [data-theme] .unified-glass-theme .bg-slate-200\/80:not(.paper-sheet *):not(.print-page *),
+  [data-theme] .unified-glass-theme .bg-slate-200\/70:not(.paper-sheet *):not(.print-page *),
+  [data-theme] .unified-glass-theme .bg-slate-200\/60:not(.paper-sheet *):not(.print-page *),
+  [data-theme] .unified-glass-theme .bg-slate-300,
+  [data-theme] .unified-glass-theme .bg-slate-300\/80,
+  [data-theme] .unified-glass-theme .bg-\[\#f8fafc\],
+  [data-theme] .unified-glass-theme .bg-\[\#f1f5f9\],
+  [data-theme] .unified-glass-theme .bg-gray-50,
+  [data-theme] .unified-glass-theme .bg-gray-100,
+  .unified-glass-theme .bg-\[\#0e192a\],
+  .unified-glass-theme .bg-\[\#0a121e\],
+  .unified-glass-theme .bg-slate-950,
+  .unified-glass-theme .bg-slate-900,
+  .unified-glass-theme .bg-slate-50:not(.paper-sheet *):not(.print-page *),
+  .unified-glass-theme .bg-slate-100:not(.paper-sheet *):not(.print-page *),
+  .unified-glass-theme .bg-slate-200:not(.paper-sheet *):not(.print-page *) {
+    background-color: rgba(25, 64, 84, 0.72);
+  }
+
+  [data-theme] .unified-glass-theme td.sticky,
+  [data-theme] .unified-glass-theme th.sticky {
+    background-color: rgba(24, 62, 82, 0.94);
+  }
+
+  /* 3. أشرطة العناوين المتدرجة في نوافذ المحاسب الذكي */
+  [data-theme] .unified-glass-theme .bg-gradient-to-l.from-\[\#142238\],
+  [data-theme] .unified-glass-theme .bg-gradient-to-r.from-\[\#142238\],
+  [data-theme] .unified-glass-theme .bg-gradient-to-br.from-\[\#142238\],
+  [data-theme] .unified-glass-theme .dynamic-theme-banner,
+  .unified-glass-theme .bg-gradient-to-l.from-\[\#142238\],
+  .unified-glass-theme .bg-gradient-to-r.from-\[\#142238\],
+  .unified-glass-theme .dynamic-theme-banner {
+    background-image: linear-gradient(135deg, rgba(24, 62, 82, 0.90), rgba(32, 78, 100, 0.82)) !important;
+    background-color: rgba(30, 74, 96, 0.85) !important;
+    border-color: rgba(255, 255, 255, 0.22);
     color: #ffffff;
+  }
+
+  /* 4. الأزرار الثانوية وحالات التمرير */
+  [data-theme] .unified-glass-theme .bg-slate-800,
+  [data-theme] .unified-glass-theme .bg-slate-800\/70,
+  [data-theme] .unified-glass-theme .bg-slate-800\/50,
+  [data-theme] .unified-glass-theme .bg-slate-800\/40,
+  [data-theme] .unified-glass-theme .bg-slate-700,
+  .unified-glass-theme .bg-slate-800,
+  .unified-glass-theme .bg-slate-700 {
+    background-color: rgba(255, 255, 255, 0.14);
+  }
+
+  [data-theme] .unified-glass-theme .hover\:bg-slate-50:hover,
+  [data-theme] .unified-glass-theme .hover\:bg-slate-100:hover,
+  [data-theme] .unified-glass-theme .hover\:bg-slate-200:hover,
+  [data-theme] .unified-glass-theme .hover\:bg-slate-700:hover,
+  [data-theme] .unified-glass-theme .hover\:bg-slate-800:hover,
+  [data-theme] .unified-glass-theme .hover\:bg-slate-800\/40:hover,
+  [data-theme] .unified-glass-theme .hover\:bg-slate-800\/50:hover,
+  [data-theme] .unified-glass-theme .hover\:bg-slate-800\/30:hover,
+  [data-theme] .unified-glass-theme .hover\:bg-amber-50:hover,
+  [data-theme] .unified-glass-theme .hover\:bg-emerald-50:hover,
+  [data-theme] .unified-glass-theme .hover\:bg-rose-50:hover,
+  [data-theme] .unified-glass-theme .hover\:bg-blue-50:hover {
+    background-color: rgba(255, 255, 255, 0.19);
+  }
+
+  /* 5. الحدود والفواصل الزجاجية */
+  [data-theme] .unified-glass-theme .border-slate-100:not(.paper-sheet *):not(.print-page *),
+  [data-theme] .unified-glass-theme .border-slate-200:not(.paper-sheet *):not(.print-page *),
+  [data-theme] .unified-glass-theme .border-slate-200\/90:not(.paper-sheet *):not(.print-page *),
+  [data-theme] .unified-glass-theme .border-slate-200\/80:not(.paper-sheet *):not(.print-page *),
+  [data-theme] .unified-glass-theme .border-slate-300:not(.paper-sheet *):not(.print-page *),
+  [data-theme] .unified-glass-theme .border-slate-700,
+  [data-theme] .unified-glass-theme .border-slate-700\/80,
+  [data-theme] .unified-glass-theme .border-slate-800,
+  [data-theme] .unified-glass-theme .border-slate-800\/80,
+  [data-theme] .unified-glass-theme .border-slate-900 {
+    border-color: rgba(255, 255, 255, 0.22);
+  }
+
+  [data-theme] .unified-glass-theme .divide-slate-100 > :not(:last-child),
+  [data-theme] .unified-glass-theme .divide-slate-200 > :not(:last-child),
+  [data-theme] .unified-glass-theme .divide-slate-700 > :not(:last-child),
+  [data-theme] .unified-glass-theme .divide-slate-800 > :not(:last-child),
+  [data-theme] .unified-glass-theme .divide-slate-800\/80 > :not(:last-child) {
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+
+  /* 6. حقول الإدخال والقوائم المنسدلة (بما في ذلك حقول #fffef0 في الصيرفة) */
+  [data-theme] .unified-glass-theme .bg-\[\#fffef0\],
+  [data-theme] .unified-glass-theme input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not(.paper-sheet *):not(.print-page *),
+  [data-theme] .unified-glass-theme select:not(.paper-sheet *):not(.print-page *),
+  [data-theme] .unified-glass-theme textarea:not(.paper-sheet *):not(.print-page *),
+  .unified-glass-theme .bg-\[\#fffef0\],
+  .unified-glass-theme input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not(.paper-sheet *):not(.print-page *),
+  .unified-glass-theme select:not(.paper-sheet *):not(.print-page *),
+  .unified-glass-theme textarea:not(.paper-sheet *):not(.print-page *) {
+    background-color: rgba(44, 95, 121, 0.72);
+    border-color: rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+  }
+
+  [data-theme] .unified-glass-theme input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+  [data-theme] .unified-glass-theme select:focus,
+  [data-theme] .unified-glass-theme textarea:focus {
+    border-color: #2ee6d5;
+  }
+
+  [data-theme] .unified-glass-theme input::placeholder,
+  [data-theme] .unified-glass-theme textarea::placeholder,
+  .unified-glass-theme input::placeholder,
+  .unified-glass-theme textarea::placeholder {
+    color: rgba(255, 255, 255, 0.65);
+  }
+
+  .unified-glass-theme option,
+  .unified-glass-theme optgroup {
+    background-color: #1b455a;
+    color: #ffffff;
+  }
+
+  [data-theme] .unified-glass-theme .white-fields-form .bg-\[\#fffef0\],
+  [data-theme] .unified-glass-theme .white-fields-form input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+  [data-theme] .unified-glass-theme .white-fields-form select,
+  [data-theme] .unified-glass-theme .white-fields-form textarea,
+  .unified-glass-theme .white-fields-form .bg-\[\#fffef0\],
+  .unified-glass-theme .white-fields-form input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+  .unified-glass-theme .white-fields-form select,
+  .unified-glass-theme .white-fields-form textarea {
+    background-color: #ffffff !important;
+    border-color: rgba(203, 213, 225, 0.95) !important;
+    color: #0f172a !important;
+  }
+
+  [data-theme] .unified-glass-theme .white-fields-form .bg-\[\#fffef0\] span,
+  [data-theme] .unified-glass-theme .white-fields-form .bg-\[\#fffef0\] svg,
+  .unified-glass-theme .white-fields-form .bg-\[\#fffef0\] span,
+  .unified-glass-theme .white-fields-form .bg-\[\#fffef0\] svg {
+    color: #0f172a !important;
+  }
+
+  [data-theme] .unified-glass-theme .white-fields-form .bg-\[\#fffef0\] span.text-slate-400,
+  .unified-glass-theme .white-fields-form .bg-\[\#fffef0\] span.text-slate-400 {
+    color: #64748b !important;
+  }
+
+  [data-theme] .unified-glass-theme .white-fields-form input:disabled,
+  [data-theme] .unified-glass-theme .white-fields-form select:disabled,
+  [data-theme] .unified-glass-theme .white-fields-form textarea:disabled,
+  .unified-glass-theme .white-fields-form input:disabled {
+    background-color: #f1f5f9 !important;
+    color: #475569 !important;
+  }
+
+  [data-theme] .unified-glass-theme .white-fields-form input:focus,
+  [data-theme] .unified-glass-theme .white-fields-form select:focus,
+  [data-theme] .unified-glass-theme .white-fields-form textarea:focus,
+  .unified-glass-theme .white-fields-form input:focus {
+    border-color: #00b8a9 !important;
+    box-shadow: 0 0 0 2px rgba(0, 210, 190, 0.28);
+  }
+
+  [data-theme] .unified-glass-theme .white-fields-form input::placeholder,
+  [data-theme] .unified-glass-theme .white-fields-form textarea::placeholder,
+  .unified-glass-theme .white-fields-form input::placeholder,
+  .unified-glass-theme .white-fields-form textarea::placeholder {
+    color: #64748b !important;
+  }
+
+  [data-theme] .unified-glass-theme .glass-dropdown-menu,
+  .unified-glass-theme .glass-dropdown-menu {
+    background-color: #103245 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border-color: rgba(255, 255, 255, 0.28) !important;
+    color: #ffffff !important;
+    z-index: 95 !important;
+  }
+
+  /* 7. الشارات والتنبيهات الدلالية الفاتحة والداكنة داخل الزجاج */
+  [data-theme] .unified-glass-theme .bg-rose-50:not(.paper-sheet *),
+  [data-theme] .unified-glass-theme .bg-rose-50\/30:not(.paper-sheet *),
+  [data-theme] .unified-glass-theme .bg-rose-50\/40:not(.paper-sheet *),
+  [data-theme] .unified-glass-theme .bg-rose-100:not(.paper-sheet *),
+  [data-theme] .unified-glass-theme .bg-rose-950\/80,
+  [data-theme] .unified-glass-theme .bg-rose-950\/70,
+  [data-theme] .unified-glass-theme .bg-rose-950\/60,
+  [data-theme] .unified-glass-theme .bg-rose-950\/40 {
+    background-color: rgba(244, 63, 94, 0.18);
+    border-color: rgba(253, 164, 175, 0.36);
+  }
+
+  [data-theme] .unified-glass-theme .bg-emerald-50:not(.paper-sheet *),
+  [data-theme] .unified-glass-theme .bg-emerald-50\/30:not(.paper-sheet *),
+  [data-theme] .unified-glass-theme .bg-emerald-50\/40:not(.paper-sheet *),
+  [data-theme] .unified-glass-theme .bg-emerald-50\/50:not(.paper-sheet *),
+  [data-theme] .unified-glass-theme .bg-emerald-50\/70:not(.paper-sheet *),
+  [data-theme] .unified-glass-theme .bg-emerald-50\/90:not(.paper-sheet *),
+  [data-theme] .unified-glass-theme .bg-emerald-100:not(.paper-sheet *),
+  [data-theme] .unified-glass-theme .bg-emerald-950\/80,
+  [data-theme] .unified-glass-theme .bg-emerald-950\/70,
+  [data-theme] .unified-glass-theme .bg-emerald-950\/40 {
+    background-color: rgba(16, 185, 129, 0.18);
+    border-color: rgba(110, 231, 183, 0.36);
+  }
+
+  [data-theme] .unified-glass-theme .bg-amber-50:not(.paper-sheet *),
+  [data-theme] .unified-glass-theme .bg-amber-50\/50:not(.paper-sheet *),
+  [data-theme] .unified-glass-theme .bg-amber-50\/70:not(.paper-sheet *),
+  [data-theme] .unified-glass-theme .bg-amber-50\/80:not(.paper-sheet *),
+  [data-theme] .unified-glass-theme .bg-amber-100:not(.paper-sheet *),
+  [data-theme] .unified-glass-theme .bg-amber-100\/60:not(.paper-sheet *),
+  [data-theme] .unified-glass-theme .bg-amber-200\/60:not(.paper-sheet *),
+  [data-theme] .unified-glass-theme .bg-amber-950\/70,
+  [data-theme] .unified-glass-theme .bg-amber-950\/50 {
+    background-color: rgba(0, 210, 190, 0.18);
+    border-color: rgba(66, 240, 223, 0.42);
+  }
+
+  [data-theme] .unified-glass-theme .bg-blue-50:not(.paper-sheet *),
+  [data-theme] .unified-glass-theme .bg-blue-100:not(.paper-sheet *),
+  [data-theme] .unified-glass-theme .bg-sky-50:not(.paper-sheet *),
+  [data-theme] .unified-glass-theme .bg-indigo-50:not(.paper-sheet *),
+  [data-theme] .unified-glass-theme .bg-purple-50:not(.paper-sheet *),
+  [data-theme] .unified-glass-theme .bg-teal-50:not(.paper-sheet *),
+  [data-theme] .unified-glass-theme .bg-cyan-50:not(.paper-sheet *) {
+    background-color: rgba(56, 189, 248, 0.16);
+    border-color: rgba(125, 211, 252, 0.34);
+  }
+
+  /* 8. تباين النصوص على الخلفية التركوازية الزجاجية */
+  [data-theme] .unified-glass-theme .text-white,
+  [data-theme] .unified-glass-theme .text-slate-950:not(.paper-sheet *):not(.print-page *),
+  [data-theme] .unified-glass-theme .text-slate-900:not(.paper-sheet *):not(.print-page *),
+  [data-theme] .unified-glass-theme .text-slate-800:not(.paper-sheet *):not(.print-page *),
+  [data-theme] .unified-glass-theme .text-slate-100,
+  [data-theme] .unified-glass-theme .text-\[\#142238\],
+  [data-theme] .unified-glass-theme .text-\[\#1b3a4b\],
+  [data-theme] .unified-glass-theme .dark\:text-white {
+    color: #ffffff;
+  }
+
+  [data-theme] .unified-glass-theme .text-slate-700:not(.paper-sheet *):not(.print-page *),
+  [data-theme] .unified-glass-theme .text-slate-200,
+  [data-theme] .unified-glass-theme .text-gray-800,
+  [data-theme] .unified-glass-theme .text-gray-700 {
+    color: #f1f5f9;
+  }
+
+  [data-theme] .unified-glass-theme .text-slate-600:not(.paper-sheet *):not(.print-page *),
+  [data-theme] .unified-glass-theme .text-slate-300,
+  [data-theme] .unified-glass-theme .text-gray-600 {
+    color: #e2e8f0;
+  }
+
+  [data-theme] .unified-glass-theme .text-slate-500:not(.paper-sheet *):not(.print-page *),
+  [data-theme] .unified-glass-theme .text-slate-400:not(.paper-sheet *):not(.print-page *),
+  [data-theme] .unified-glass-theme .text-gray-500,
+  [data-theme] .unified-glass-theme .text-gray-400 {
+    color: #cbd5e1;
+  }
+
+  [data-theme] .unified-glass-theme .text-amber-950:not(.paper-sheet *),
+  [data-theme] .unified-glass-theme .text-amber-900:not(.paper-sheet *),
+  [data-theme] .unified-glass-theme .text-amber-800:not(.paper-sheet *),
+  [data-theme] .unified-glass-theme .text-amber-700:not(.paper-sheet *),
+  [data-theme] .unified-glass-theme .text-amber-600:not(.paper-sheet *),
+  [data-theme] .unified-glass-theme .text-amber-400,
+  [data-theme] .unified-glass-theme .text-amber-300,
+  [data-theme] .unified-glass-theme .text-amber-200,
+  [data-theme] .unified-glass-theme .dark\:text-amber-300 {
+    color: #2ee6d5;
+  }
+
+  [data-theme] .unified-glass-theme .text-emerald-900:not(.paper-sheet *),
+  [data-theme] .unified-glass-theme .text-emerald-800:not(.paper-sheet *),
+  [data-theme] .unified-glass-theme .text-emerald-700:not(.paper-sheet *),
+  [data-theme] .unified-glass-theme .text-emerald-600:not(.paper-sheet *),
+  [data-theme] .unified-glass-theme .text-emerald-400,
+  [data-theme] .unified-glass-theme .text-emerald-300,
+  [data-theme] .unified-glass-theme .text-emerald-400\/90 {
+    color: #6ee7b7;
+  }
+
+  [data-theme] .unified-glass-theme .text-rose-900:not(.paper-sheet *),
+  [data-theme] .unified-glass-theme .text-rose-800:not(.paper-sheet *),
+  [data-theme] .unified-glass-theme .text-rose-700:not(.paper-sheet *),
+  [data-theme] .unified-glass-theme .text-rose-600:not(.paper-sheet *),
+  [data-theme] .unified-glass-theme .text-rose-400,
+  [data-theme] .unified-glass-theme .text-rose-300,
+  [data-theme] .unified-glass-theme .text-rose-200 {
+    color: #fda4af;
+  }
+
+  [data-theme] .unified-glass-theme .text-blue-900,
+  [data-theme] .unified-glass-theme .text-blue-800,
+  [data-theme] .unified-glass-theme .text-blue-700,
+  [data-theme] .unified-glass-theme .text-blue-600,
+  [data-theme] .unified-glass-theme .text-blue-400,
+  [data-theme] .unified-glass-theme .text-blue-300,
+  [data-theme] .unified-glass-theme .text-indigo-800,
+  [data-theme] .unified-glass-theme .text-indigo-700,
+  [data-theme] .unified-glass-theme .text-indigo-600,
+  [data-theme] .unified-glass-theme .text-purple-800,
+  [data-theme] .unified-glass-theme .text-purple-700 {
+    color: #93c5fd;
+  }
+
+  /* 9. حماية تباين الأزرار الصلبة (الأزرار الذهبية بنص داكن، وأزرار الإجراءات بنص أبيض) */
+  [data-theme] .unified-glass-theme .bg-amber-400,
+  [data-theme] .unified-glass-theme .bg-amber-500,
+  [data-theme] .unified-glass-theme .from-amber-500,
+  [data-theme] .unified-glass-theme .bg-amber-400 *,
+  [data-theme] .unified-glass-theme .bg-amber-500 *,
+  [data-theme] .unified-glass-theme .from-amber-500 *,
+  .unified-glass-theme .bg-amber-400,
+  .unified-glass-theme .bg-amber-500,
+  .unified-glass-theme .bg-amber-400 *,
+  .unified-glass-theme .bg-amber-500 * {
+    color: #0f172a;
+  }
+
+  [data-theme] .unified-glass-theme .bg-amber-400 {
+    background-color: #42f0df;
+  }
+  [data-theme] .unified-glass-theme .bg-amber-500 {
+    background-color: #00d2be;
+  }
+  [data-theme] .unified-glass-theme .hover\:bg-amber-400:hover {
+    background-color: #42f0df;
+  }
+  [data-theme] .unified-glass-theme .hover\:bg-amber-300:hover {
+    background-color: #bdf9f2;
+  }
+
+  [data-theme] .unified-glass-theme .bg-amber-600,
+  [data-theme] .unified-glass-theme .bg-amber-600 *,
+  [data-theme] .unified-glass-theme .bg-emerald-600,
+  [data-theme] .unified-glass-theme .bg-emerald-600 *,
+  [data-theme] .unified-glass-theme .bg-emerald-500,
+  [data-theme] .unified-glass-theme .bg-emerald-500 *,
+  [data-theme] .unified-glass-theme .bg-rose-600,
+  [data-theme] .unified-glass-theme .bg-rose-600 *,
+  [data-theme] .unified-glass-theme .bg-rose-500,
+  [data-theme] .unified-glass-theme .bg-rose-500 *,
+  [data-theme] .unified-glass-theme .bg-blue-600,
+  [data-theme] .unified-glass-theme .bg-blue-600 *,
+  [data-theme] .unified-glass-theme .bg-indigo-600,
+  [data-theme] .unified-glass-theme .bg-indigo-600 *,
+  [data-theme] .unified-glass-theme .bg-purple-600,
+  [data-theme] .unified-glass-theme .bg-purple-600 *,
+  [data-theme] .unified-glass-theme .bg-purple-700,
+  [data-theme] .unified-glass-theme .bg-purple-700 *,
+  [data-theme] .unified-glass-theme .bg-\[\#1b3a4b\],
+  [data-theme] .unified-glass-theme .bg-\[\#1b3a4b\] *:not(.text-amber-300):not(.text-amber-400) {
+    color: #ffffff;
+  }
+
+  /* 10. النوافذ المنبثقة (Modals) وخلفية التعتيم */
+  [data-theme] .unified-glass-theme .fixed.inset-0[class*="bg-"],
+  .unified-glass-theme .fixed.inset-0[class*="bg-"] {
+    background-color: rgba(10, 29, 41, 0.74);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  [data-theme] .unified-glass-theme .fixed.inset-0[class*="bg-"] > div[class*="rounded-"],
+  .unified-glass-theme .fixed.inset-0[class*="bg-"] > div[class*="rounded-"] {
+    background-color: rgba(31, 74, 96, 0.90);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-color: rgba(255, 255, 255, 0.28);
+    color: #ffffff;
+    box-shadow: 0 25px 50px -12px rgba(4, 15, 24, 0.65);
+  }
+
+  /* 11. الحفاظ على أوراق الطباعة الرسمية والإيصالات بيضاء ناصعة بحبر داكن */
+  [data-theme] .unified-glass-theme .paper-sheet,
+  [data-theme] .unified-glass-theme .print-page,
+  .unified-glass-theme .paper-sheet,
+  .unified-glass-theme .print-page {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border-color: #cbd5e1 !important;
+  }
+  [data-theme] .unified-glass-theme .paper-sheet *,
+  [data-theme] .unified-glass-theme .print-page *,
+  .unified-glass-theme .paper-sheet *,
+  .unified-glass-theme .print-page * {
+    color: #0f172a;
+  }
+  [data-theme] .unified-glass-theme .paper-sheet .text-slate-500,
+  [data-theme] .unified-glass-theme .paper-sheet .text-slate-400 {
+    color: #64748b;
+  }
+  [data-theme] .unified-glass-theme .paper-sheet .text-emerald-700,
+  [data-theme] .unified-glass-theme .paper-sheet .text-emerald-800,
+  [data-theme] .unified-glass-theme .paper-sheet .text-emerald-900 {
+    color: #047857;
+  }
+  [data-theme] .unified-glass-theme .paper-sheet .text-rose-700,
+  [data-theme] .unified-glass-theme .paper-sheet .text-rose-900 {
+    color: #be123c;
+  }
+  [data-theme] .unified-glass-theme .paper-sheet .text-amber-700,
+  [data-theme] .unified-glass-theme .paper-sheet .text-amber-900,
+  [data-theme] .unified-glass-theme .paper-sheet .text-amber-950 {
+    color: #92400e;
+  }
+  [data-theme] .unified-glass-theme .paper-sheet .bg-slate-50,
+  [data-theme] .unified-glass-theme .paper-sheet .bg-slate-100 {
+    background-color: #f8fafc;
+  }
+  [data-theme] .unified-glass-theme .paper-sheet .bg-amber-50 {
+    background-color: #fffbeb;
+  }
+  [data-theme] .unified-glass-theme .paper-sheet .bg-emerald-50 {
+    background-color: #ecfdf5;
+  }
+  [data-theme] .unified-glass-theme .paper-sheet .border-slate-100,
+  [data-theme] .unified-glass-theme .paper-sheet .border-slate-200,
+  [data-theme] .unified-glass-theme .paper-sheet .border-slate-300 {
+    border-color: #e2e8f0;
+  }
+
+  /* 12. الحفاظ على تباين لوحات إعدادات الشبكة والنشر والتصدير داخل الزجاج الموحد */
+  [data-theme] .unified-glass-theme .rate-light-surface,
+  .unified-glass-theme .rate-light-surface {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  [data-theme] .unified-glass-theme .rate-light-surface .bg-white,
+  .unified-glass-theme .rate-light-surface .bg-white {
+    background-color: #ffffff;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  [data-theme] .unified-glass-theme .rate-light-surface .bg-slate-50,
+  [data-theme] .unified-glass-theme .rate-light-surface .bg-slate-50\/70,
+  [data-theme] .unified-glass-theme .rate-light-surface .bg-slate-100 {
+    background-color: #f8fafc;
+  }
+  [data-theme] .unified-glass-theme .rate-light-surface .bg-slate-900,
+  [data-theme] .unified-glass-theme .rate-light-surface .bg-slate-950 {
+    background-color: #0f172a;
+    color: #ffffff;
+  }
+  [data-theme] .unified-glass-theme .rate-light-surface .bg-slate-900 *,
+  [data-theme] .unified-glass-theme .rate-light-surface .bg-slate-950 * {
+    color: inherit;
+  }
+  [data-theme] .unified-glass-theme .rate-light-surface .text-slate-950,
+  [data-theme] .unified-glass-theme .rate-light-surface .text-slate-900,
+  [data-theme] .unified-glass-theme .rate-light-surface .text-slate-800 {
+    color: #0f172a;
+  }
+  [data-theme] .unified-glass-theme .rate-light-surface .text-slate-700 {
+    color: #334155;
+  }
+  [data-theme] .unified-glass-theme .rate-light-surface .text-slate-600 {
+    color: #475569;
+  }
+  [data-theme] .unified-glass-theme .rate-light-surface .text-slate-500,
+  [data-theme] .unified-glass-theme .rate-light-surface .text-slate-400 {
+    color: #64748b;
+  }
+  [data-theme] .unified-glass-theme .rate-light-surface .bg-emerald-50 {
+    background-color: #ecfdf5;
+    border-color: #a7f3d0;
+  }
+  [data-theme] .unified-glass-theme .rate-light-surface .bg-amber-50 {
+    background-color: #fffbeb;
+    border-color: #fde68a;
+  }
+  [data-theme] .unified-glass-theme .rate-light-surface .bg-rose-50 {
+    background-color: #fff1f2;
+    border-color: #fecdd3;
+  }
+  [data-theme] .unified-glass-theme .rate-light-surface .bg-blue-50,
+  [data-theme] .unified-glass-theme .rate-light-surface .bg-sky-50,
+  [data-theme] .unified-glass-theme .rate-light-surface .bg-indigo-50 {
+    background-color: #eff6ff;
+    border-color: #bfdbfe;
+  }
+  [data-theme] .unified-glass-theme .rate-light-surface .text-emerald-700,
+  [data-theme] .unified-glass-theme .rate-light-surface .text-emerald-800,
+  [data-theme] .unified-glass-theme .rate-light-surface .text-emerald-900 {
+    color: #065f46;
+  }
+  [data-theme] .unified-glass-theme .rate-light-surface .text-amber-700,
+  [data-theme] .unified-glass-theme .rate-light-surface .text-amber-800,
+  [data-theme] .unified-glass-theme .rate-light-surface .text-amber-900,
+  [data-theme] .unified-glass-theme .rate-light-surface .text-amber-950 {
+    color: #78350f;
+  }
+  [data-theme] .unified-glass-theme .rate-light-surface .text-rose-700,
+  [data-theme] .unified-glass-theme .rate-light-surface .text-rose-800,
+  [data-theme] .unified-glass-theme .rate-light-surface .text-rose-900 {
+    color: #9f1239;
+  }
+  [data-theme] .unified-glass-theme .rate-light-surface .text-blue-700,
+  [data-theme] .unified-glass-theme .rate-light-surface .text-blue-800,
+  [data-theme] .unified-glass-theme .rate-light-surface .text-blue-900,
+  [data-theme] .unified-glass-theme .rate-light-surface .text-indigo-700,
+  [data-theme] .unified-glass-theme .rate-light-surface .text-indigo-800 {
+    color: #1e40af;
+  }
+  [data-theme] .unified-glass-theme .rate-light-surface .border-slate-100,
+  [data-theme] .unified-glass-theme .rate-light-surface .border-slate-200,
+  [data-theme] .unified-glass-theme .rate-light-surface .border-slate-300 {
+    border-color: #e2e8f0;
   }
 }
 
@@ -374,4 +876,1229 @@
     max-height: 100% !important;
     object-fit: contain !important;
   }
+
+  /* عزل إيصالات الصيرفة والحوالات والسندات عند الطباعة (لمنع طباعة صورة الشاشة) */
+  body.printing-receipt-only #root,
+  body:has(.receipt-print-overlay) #root {
+    display: none !important;
+  }
+
+  body.printing-receipt-only,
+  body:has(.receipt-print-overlay) {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  .receipt-print-overlay {
+    position: static !important;
+    inset: auto !important;
+    z-index: auto !important;
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    animation: none !important;
+    transform: none !important;
+    padding: 8mm !important;
+    margin: 0 !important;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .receipt-print-card {
+    position: static !important;
+    max-width: 175mm !important;
+    width: 100% !important;
+    max-height: none !important;
+    height: auto !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 1.5px solid #cbd5e1 !important;
+    border-radius: 10px !important;
+    box-shadow: none !important;
+    animation: none !important;
+    transform: none !important;
+    overflow: visible !important;
+    page-break-inside: avoid !important;
+  }
+
+  .receipt-print-card .paper-sheet {
+    overflow: visible !important;
+    max-height: none !important;
+    height: auto !important;
+    padding: 8mm !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
 }
+
+/* Smart Ledger Theme Variables & Helpers */
+:root {
+  /* Full Mercedes-AMG Petronas F1 Studio Palette */
+  --f1-void: #020a0d;
+  --f1-asphalt-deep: #050708;
+  --f1-asphalt: #0b0e10;
+  --f1-asphalt-slate: #171d20;
+  --f1-concrete-mid: #454d4e;
+  --f1-concrete-lit: #6e7675;
+
+  --f1-petrol-950: #081b21;
+  --f1-petrol-800: #17343b;
+  --f1-petrol-500: #4e6c71;
+  --f1-mist-silver: #c2cfcc;
+  --f1-mist-bright: #eaefec;
+
+  --f1-teal-deep: #006863;
+  --f1-teal-core: #00b8a9;
+  --f1-teal-vivid: #00d2be;
+  --f1-teal-glow: #42f0df;
+  --f1-teal-ice: #bdf9f2;
+
+  --f1-titanium-flash: #f3f5f6;
+  --f1-titanium-satin: #d9dfe2;
+  --f1-titanium-mid: #bcc4c9;
+  --f1-titanium-pewter: #8a949a;
+  --f1-titanium-deep: #596268;
+
+  /* T-Cam Acid-Volt accent from top camera pod & brake duct */
+  --f1-volt-bright: #d8f236;
+  --f1-volt-core: #c4e021;
+  --f1-volt-deep: #8aa314;
+
+  --theme-primary: #14222b;
+  --theme-primary-hover: #0a1013;
+  --theme-banner-from: #070c0f;
+  --theme-banner-via: #12242a;
+  --theme-banner-to: #223b42;
+  --theme-sidebar-from: #081116;
+  --theme-sidebar-via: #0c1b22;
+  --theme-sidebar-to: #05080a;
+  --theme-accent: #00d2be;
+  --theme-ring: #00b8a9;
+  --theme-badge-bg: rgba(0, 210, 190, 0.14);
+  --theme-badge-text: #006863;
+}
+
+[data-theme="emerald"] {
+  --theme-primary: #14222b;
+  --theme-primary-hover: #0d161d;
+  --theme-banner-from: #0d161d;
+  --theme-banner-via: #16252f;
+  --theme-banner-to: #1f3542;
+  --theme-sidebar-from: #0b141a;
+  --theme-sidebar-via: #0e1a22;
+  --theme-sidebar-to: #070c10;
+  --theme-accent: #00d2be;
+  --theme-ring: #00a89d;
+  --theme-badge-bg: rgba(0, 210, 190, 0.14);
+  --theme-badge-text: #006967;
+}
+
+[data-theme="blue"] {
+  --theme-primary: #14222b;
+  --theme-primary-hover: #0d161d;
+  --theme-banner-from: #0d161d;
+  --theme-banner-via: #16252f;
+  --theme-banner-to: #1f3542;
+  --theme-sidebar-from: #0b141a;
+  --theme-sidebar-via: #0e1a22;
+  --theme-sidebar-to: #070c10;
+  --theme-accent: #00d2be;
+  --theme-ring: #00a89d;
+  --theme-badge-bg: rgba(0, 210, 190, 0.14);
+  --theme-badge-text: #006967;
+}
+
+[data-theme="slate"] {
+  --theme-primary: #334155;
+  --theme-primary-hover: #1e293b;
+  --theme-banner-from: #334155;
+  --theme-banner-via: #1e293b;
+  --theme-banner-to: #0f172a;
+  --theme-sidebar-from: #1e293b;
+  --theme-sidebar-via: #0f172a;
+  --theme-sidebar-to: #020617;
+  --theme-accent: #94a3b8;
+  --theme-ring: #334155;
+  --theme-badge-bg: rgba(51, 65, 85, 0.15);
+  --theme-badge-text: #334155;
+}
+
+[data-theme="dark"] {
+  --theme-primary: #0f172a;
+  --theme-primary-hover: #1e293b;
+  --theme-banner-from: #1e293b;
+  --theme-banner-via: #0f172a;
+  --theme-banner-to: #020617;
+  --theme-sidebar-from: #0b0f19;
+  --theme-sidebar-via: #050811;
+  --theme-sidebar-to: #000000;
+  --theme-accent: #38bdf8;
+  --theme-ring: #38bdf8;
+  --theme-badge-bg: rgba(15, 23, 42, 0.4);
+  --theme-badge-text: #94a3b8;
+}
+
+.dynamic-theme-banner {
+  background: linear-gradient(135deg, var(--theme-banner-from) 0%, var(--theme-banner-via) 50%, var(--theme-banner-to) 100%) !important;
+}
+
+.dynamic-theme-sidebar {
+  background: linear-gradient(180deg, var(--theme-sidebar-from) 0%, var(--theme-sidebar-via) 50%, var(--theme-sidebar-to) 100%) !important;
+}
+
+.dynamic-theme-btn {
+  background-color: var(--theme-primary) !important;
+}
+
+.dynamic-theme-btn:hover {
+  background-color: var(--theme-primary-hover) !important;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ============================================================================
+   Full Mercedes-AMG Petronas F1 Studio Theme (.fin-theme)
+   All photo colors & gradients: Abyss Petrol, Horizon Mist, Concrete Floor,
+   Carbon Weave, Brushed Titanium Silver, Petronas Teal & T-Cam Acid-Volt
+   ============================================================================ */
+@media screen {
+  /* Full-scene studio sky -> luminous horizon -> reflective asphalt floor */
+  .f1-studio-backdrop {
+    background:
+      radial-gradient(ellipse 68% 48% at 88% 30%, rgba(234, 239, 236, 0.62) 0%, rgba(194, 207, 204, 0.28) 38%, rgba(78, 108, 113, 0.08) 65%, transparent 80%),
+      radial-gradient(ellipse 62% 38% at 14% 12%, rgba(0, 184, 169, 0.20) 0%, rgba(23, 52, 59, 0.16) 45%, transparent 72%),
+      radial-gradient(ellipse 75% 42% at 82% 84%, rgba(110, 118, 117, 0.58) 0%, rgba(69, 77, 78, 0.30) 42%, transparent 76%),
+      linear-gradient(108deg, rgba(2, 10, 13, 0.55) 0%, rgba(8, 27, 33, 0.25) 42%, rgba(194, 207, 204, 0.18) 100%),
+      linear-gradient(180deg, #020a0d 0%, #081b21 15%, #17343b 28%, #4e6c71 39%, #c2cfcc 42.6%, #0b0e10 43.4%, #171d20 58%, #0b0e10 78%, #050708 100%);
+  }
+
+  /* Razor luminous studio horizon beam matching the photo's bright seam */
+  .f1-studio-horizon-line {
+    background: linear-gradient(
+      90deg,
+      rgba(23, 52, 59, 0.10) 0%,
+      rgba(0, 184, 169, 0.42) 18%,
+      rgba(130, 174, 176, 0.68) 42%,
+      rgba(234, 239, 236, 0.96) 72%,
+      rgba(255, 255, 255, 0.92) 86%,
+      rgba(194, 207, 204, 0.45) 100%
+    );
+    box-shadow:
+      0 0 18px 2px rgba(189, 249, 242, 0.35),
+      0 0 42px 8px rgba(78, 108, 113, 0.28);
+  }
+
+  /* Deeper atmospheric studio backdrop for data-dense subpages */
+  .f1-studio-subpage-bg {
+    background:
+      radial-gradient(ellipse 68% 36% at 88% 4%, rgba(194, 207, 204, 0.28) 0%, rgba(78, 108, 113, 0.14) 40%, transparent 74%),
+      radial-gradient(ellipse 58% 34% at 12% 8%, rgba(0, 210, 190, 0.16) 0%, transparent 66%),
+      radial-gradient(ellipse 72% 45% at 86% 96%, rgba(110, 118, 117, 0.24) 0%, transparent 70%),
+      linear-gradient(180deg, #07191f 0%, #102a31 24%, #17272c 44%, #0b1013 70%, #050708 100%);
+  }
+
+  /* Exposed carbon-fiber weave overlay for dark chrome bars */
+  .f1-carbon-chrome {
+    background-image:
+      repeating-linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.032) 0px,
+        rgba(255, 255, 255, 0.032) 1px,
+        transparent 1px,
+        transparent 4px
+      ),
+      repeating-linear-gradient(
+        45deg,
+        rgba(0, 210, 190, 0.025) 0px,
+        rgba(0, 210, 190, 0.025) 1px,
+        transparent 1px,
+        transparent 5px
+      ),
+      linear-gradient(105deg, #070d10 0%, #142228 48%, #263840 100%);
+  }
+
+  /* Signature multi-stop racing trim line: deep petrol -> Petronas teal -> silver -> acid volt */
+  .f1-racing-border {
+    background: linear-gradient(
+      90deg,
+      #006863 0%,
+      #00d2be 32%,
+      #42f0df 52%,
+      #d9dfe2 76%,
+      #00b8a9 92%,
+      #d8f236 100%
+    );
+  }
+
+  /* Brushed titanium silver nose-cone metallic gradient */
+  .f1-titanium-surface {
+    background: linear-gradient(
+      155deg,
+      #f3f5f6 0%,
+      #e2e6e8 30%,
+      #cfd5d9 64%,
+      #bcc4c9 100%
+    );
+  }
+
+  /* Small authentic T-Cam Acid-Volt accent indicator */
+  .f1-volt-dot {
+    background: linear-gradient(180deg, #e5fa5c 0%, #d8f236 55%, #8aa314 100%);
+    box-shadow: 0 0 8px rgba(216, 242, 54, 0.55);
+  }
+
+  .fin-theme {
+    color-scheme: light;
+    color: #071115;
+    --fin-charcoal-950: #050708;
+    --fin-charcoal-900: #0b1418;
+    --fin-charcoal-800: #17272e;
+    --fin-charcoal-700: #263840;
+    --fin-gold-bright: #42f0df;
+    --fin-gold-main: #00d2be;
+    --fin-gold-deep: #006863;
+    --fin-silver-bg: #d9dfe2;
+    --fin-silver-card: #f3f5f6;
+    --fin-silver-border: #9da8b0;
+    --fin-ink: #071115;
+    --fin-ink-muted: #43535e;
+  }
+
+  /* Prevent legacy [data-theme] overrides from mutating .fin-theme elements */
+  [data-theme] .fin-theme {
+    color: #071115;
+  }
+
+  /* Recessed Crisp White Form Controls inside all Financial Windows */
+  .fin-theme .fin-input,
+  .fin-theme .fin-select,
+  .fin-theme .fin-textarea,
+  .fin-theme input[type="text"]:not(.fin-raw),
+  .fin-theme input[type="number"]:not(.fin-raw),
+  .fin-theme input[type="tel"]:not(.fin-raw),
+  .fin-theme input[type="email"]:not(.fin-raw),
+  .fin-theme input[type="password"]:not(.fin-raw),
+  .fin-theme input[type="date"]:not(.fin-raw),
+  .fin-theme input[type="search"]:not(.fin-raw),
+  .fin-theme select:not(.fin-raw),
+  .fin-theme textarea:not(.fin-raw) {
+    background-color: #ffffff;
+    color: #071115;
+    border: 1px solid #b0bcc6;
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.08), 0 1px 0 rgba(255, 255, 255, 0.7);
+    transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+  }
+
+  .fin-theme input:not(.fin-raw)::placeholder,
+  .fin-theme textarea:not(.fin-raw)::placeholder {
+    color: #6b7280;
+  }
+
+  .fin-theme input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not(.fin-raw):focus,
+  .fin-theme select:not(.fin-raw):focus,
+  .fin-theme textarea:not(.fin-raw):focus {
+    outline: none;
+    border-color: #00a89d;
+    box-shadow: 0 0 0 3px rgba(0, 210, 190, 0.28), inset 0 1px 2px rgba(15, 23, 42, 0.05);
+  }
+
+  .fin-theme input:disabled,
+  .fin-theme select:disabled,
+  .fin-theme textarea:disabled {
+    background-color: #eef1f5;
+    color: #525b68;
+    cursor: not-allowed;
+  }
+
+  .fin-theme option,
+  .fin-theme optgroup {
+    background-color: #ffffff;
+    color: #071115;
+  }
+
+  /* Main 3D Brushed Titanium Silver Window Shell */
+  .fin-window {
+    background: linear-gradient(160deg, #f3f5f6 0%, #e4e8eb 38%, #d2d8dc 78%, #c2c9ce 100%);
+    border: 1px solid #96a1a8;
+    border-radius: 16px;
+    box-shadow:
+      0 22px 48px -14px rgba(2, 10, 13, 0.65),
+      0 8px 18px -4px rgba(5, 7, 8, 0.36),
+      inset 0 1px 0 rgba(255, 255, 255, 0.94),
+      inset 0 -1px 0 rgba(89, 98, 104, 0.22);
+    color: #071115;
+    overflow: hidden;
+  }
+
+  /* Window Title Bar: Carbon-Fiber Weave + Petrol Mist -> Petronas/Silver/Volt Trim */
+  .fin-window-header {
+    background-image:
+      repeating-linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.032) 0px,
+        rgba(255, 255, 255, 0.032) 1px,
+        transparent 1px,
+        transparent 4px
+      ),
+      linear-gradient(108deg, #050a0d 0%, #10242b 42%, #1d3c44 74%, #314b50 100%);
+    border-bottom: 3px solid transparent;
+    border-image: linear-gradient(90deg, #006863 0%, #00d2be 34%, #42f0df 56%, #d9dfe2 80%, #d8f236 100%) 1;
+    box-shadow: inset 0 1px 0 rgba(234, 239, 236, 0.16), 0 4px 12px rgba(2, 10, 13, 0.35);
+    color: #ffffff;
+  }
+
+  /* Petronas Teal + Ice Mint Icon Crest inside Window Header */
+  .fin-header-badge {
+    background: linear-gradient(145deg, #bdf9f2 0%, #42f0df 26%, #00d2be 60%, #006863 100%);
+    color: #051114;
+    border: 1px solid #d8f236;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.82),
+      0 2px 8px rgba(0, 0, 0, 0.38),
+      0 0 12px rgba(0, 210, 190, 0.32);
+  }
+
+  /* Elevated Section / Card inside Window */
+  .fin-panel {
+    background: linear-gradient(170deg, #ffffff 0%, #eef1f3 100%);
+    border: 1px solid #b3bcc2;
+    border-radius: 12px;
+    box-shadow:
+      inset 0 1px 0 #ffffff,
+      0 3px 8px rgba(8, 27, 33, 0.08);
+  }
+
+  .fin-panel-silver {
+    background: linear-gradient(165deg, #e9edf0 0%, #d5dce0 55%, #c4ccd1 100%);
+    border: 1px solid #9faab2;
+    border-radius: 12px;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.84),
+      0 2px 6px rgba(8, 27, 33, 0.07);
+  }
+
+  .fin-section-head {
+    background-image:
+      repeating-linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.025) 0px,
+        rgba(255, 255, 255, 0.025) 1px,
+        transparent 1px,
+        transparent 4px
+      ),
+      linear-gradient(105deg, #0b161b 0%, #17343b 65%, #2b4a50 100%);
+    border-bottom: 2px solid transparent;
+    border-image: linear-gradient(90deg, #006863 0%, #00d2be 52%, #c2cfcc 92%, #d8f236 100%) 1;
+    color: #ffffff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  }
+
+  /* Financial Highlight / Total Card (Carbon + Horizon Glow) */
+  .fin-total-dark {
+    background-image:
+      radial-gradient(ellipse 90% 70% at 10% 0%, rgba(0, 210, 190, 0.22) 0%, transparent 60%),
+      radial-gradient(ellipse 75% 60% at 95% 100%, rgba(194, 207, 204, 0.18) 0%, transparent 65%),
+      repeating-linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.028) 0px,
+        rgba(255, 255, 255, 0.028) 1px,
+        transparent 1px,
+        transparent 4px
+      ),
+      linear-gradient(145deg, #17343b 0%, #0b1418 55%, #050708 100%);
+    border: 1px solid rgba(0, 210, 190, 0.72);
+    border-radius: 12px;
+    color: #ffffff;
+    box-shadow:
+      inset 0 1px 0 rgba(234, 239, 236, 0.18),
+      0 6px 18px rgba(2, 10, 13, 0.35),
+      0 0 14px rgba(0, 210, 190, 0.14);
+  }
+
+  .fin-total-gold {
+    background: linear-gradient(160deg, #e7fbf8 0%, #ccf4ef 58%, #bde9e4 100%);
+    border: 1px solid #009c91;
+    border-radius: 12px;
+    color: #051114;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 3px 8px rgba(0, 104, 99, 0.16);
+  }
+
+  /* 3D Beveled Buttons */
+  .fin-btn-gold {
+    background: linear-gradient(165deg, #bdf9f2 0%, #42f0df 22%, #00d2be 56%, #008d84 100%);
+    color: #051114;
+    border: 1px solid #006863;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.78),
+      0 3px 8px rgba(2, 10, 13, 0.25);
+    font-weight: 800;
+    transition: filter 130ms ease, transform 100ms ease, box-shadow 130ms ease;
+  }
+  .fin-btn-gold:hover:not(:disabled) {
+    filter: brightness(1.06);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 4px 12px rgba(0, 210, 190, 0.35);
+  }
+  .fin-btn-gold:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  .fin-btn-gold:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .fin-btn-dark {
+    background-image:
+      repeating-linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.03) 0px,
+        rgba(255, 255, 255, 0.03) 1px,
+        transparent 1px,
+        transparent 4px
+      ),
+      linear-gradient(165deg, #2b4550 0%, #172b33 55%, #0a1216 100%);
+    color: #ffffff;
+    border: 1px solid #060b0e;
+    box-shadow: inset 0 1px 0 rgba(234, 239, 236, 0.18), 0 2px 6px rgba(2, 10, 13, 0.28);
+    font-weight: 700;
+    transition: filter 130ms ease, transform 100ms ease;
+  }
+  .fin-btn-dark:hover:not(:disabled) {
+    filter: brightness(1.12);
+  }
+  .fin-btn-dark:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .fin-btn-silver {
+    background: linear-gradient(180deg, #ffffff 0%, #e1e6ef 100%);
+    color: #071115;
+    border: 1px solid #aab6c0;
+    box-shadow: inset 0 1px 0 #ffffff, 0 1px 3px rgba(15, 23, 42, 0.12);
+    font-weight: 700;
+    transition: background 130ms ease, transform 100ms ease;
+  }
+  .fin-btn-silver:hover:not(:disabled) {
+    background: linear-gradient(180deg, #f9fafb 0%, #d5dce7 100%);
+  }
+  .fin-btn-silver:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .fin-btn-emerald {
+    background: linear-gradient(180deg, #16a34a 0%, #15803d 100%);
+    color: #ffffff;
+    border: 1px solid #14532d;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 2px 5px rgba(0, 0, 0, 0.22);
+    font-weight: 800;
+    transition: filter 130ms ease, transform 100ms ease;
+  }
+  .fin-btn-emerald:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
+
+  .fin-btn-danger {
+    background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+    color: #ffffff;
+    border: 1px solid #7f1d1d;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 2px 5px rgba(0, 0, 0, 0.22);
+    font-weight: 800;
+    transition: filter 130ms ease, transform 100ms ease;
+  }
+  .fin-btn-danger:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
+
+  /* Consistent Bottom Action Bar inside Every Window */
+  .fin-footer-bar {
+    background: linear-gradient(180deg, #dfe5e8 0%, #c4cdd2 100%);
+    border-top: 1px solid #96a1a8;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88);
+    color: #071115;
+  }
+
+  /* Financial Table Header & Zebra */
+  .fin-table thead:not(.fin-thead-silver) tr,
+  .fin-table-head {
+    background-image:
+      repeating-linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.025) 0px,
+        rgba(255, 255, 255, 0.025) 1px,
+        transparent 1px,
+        transparent 4px
+      ),
+      linear-gradient(108deg, #0a1418 0%, #17343b 68%, #2a474d 100%);
+    color: #ffffff;
+    border-bottom: 2px solid #00d2be;
+  }
+  .fin-table thead.fin-thead-silver tr,
+  [data-theme] .fin-theme.fin-archive-surface .fin-table thead.fin-thead-silver tr {
+    background: linear-gradient(180deg, #f3f5f6 0%, #d2d9de 100%);
+    color: #071115;
+    border-bottom: 2px solid #00d2be;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  }
+  .fin-table tbody tr:nth-child(even) {
+    background-color: #f3f6f7;
+  }
+  .fin-table tbody tr:nth-child(odd) {
+    background-color: #ffffff;
+  }
+  .fin-table tbody tr:hover {
+    background-color: #ddf8f4;
+  }
+
+  /* Clean scrollbar inside titanium/carbon theme */
+  .fin-theme ::-webkit-scrollbar-track {
+    background: #d2d8dc;
+  }
+  .fin-theme ::-webkit-scrollbar-thumb {
+    background: #6e787e;
+    border-radius: 4px;
+  }
+  .fin-theme ::-webkit-scrollbar-thumb:hover {
+    background: #00b8a9;
+  }
+
+  /* Diagonal Petronas teal + ice mint title ribbon */
+  .fin-ribbon-gold {
+    background: linear-gradient(160deg, #bdf9f2 0%, #42f0df 25%, #00d2be 65%, #009f95 100%);
+    color: #051114;
+    clip-path: polygon(16px 0%, 100% 0%, 100% 100%, 0% 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  }
+
+  /* Elevated section titanium header bar */
+  .fin-card-header-silver {
+    background: linear-gradient(180deg, #f3f5f6 0%, #d8dfe3 100%);
+    border-bottom: 1px solid #aeb8bf;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  }
+
+  /* Portaled dark dropdown menus stay crisp high-contrast dark regardless of outer [data-theme] */
+  [data-theme] .fin-portal-dropdown,
+  .fin-portal-dropdown {
+    color-scheme: dark;
+    background-color: #1d2129;
+    color: #ffffff;
+  }
+  [data-theme] .fin-portal-dropdown .text-white,
+  .fin-portal-dropdown .text-white {
+    color: #ffffff;
+  }
+  [data-theme] .fin-portal-dropdown .text-slate-100,
+  [data-theme] .fin-portal-dropdown .text-slate-200,
+  .fin-portal-dropdown .text-slate-100,
+  .fin-portal-dropdown .text-slate-200 {
+    color: #f1f5f9;
+  }
+  [data-theme] .fin-portal-dropdown .text-slate-300,
+  .fin-portal-dropdown .text-slate-300 {
+    color: #cbd5e1;
+  }
+  [data-theme] .fin-portal-dropdown .text-slate-400,
+  .fin-portal-dropdown .text-slate-400 {
+    color: #94a3b8;
+  }
+  [data-theme] .fin-portal-dropdown input,
+  .fin-portal-dropdown input {
+    color: #ffffff;
+  }
+  [data-theme] .fin-portal-dropdown input::placeholder,
+  .fin-portal-dropdown input::placeholder {
+    color: #94a3b8;
+  }
+
+  /* Preserve crisp white and silver labels inside dark header/total chrome */
+  [data-theme='classic-light'] .fin-dark-chrome .text-white,
+  [data-theme='classic-light'] .fin-window-header .text-white,
+  [data-theme='classic-light'] .fin-total-dark .text-white,
+  [data-theme='classic-light'] .fin-section-head .text-white,
+  [data-theme='classic-light'] .fin-btn-dark .text-white,
+  [data-theme='classic-light'] .fin-table thead .text-white {
+    color: #ffffff;
+  }
+  [data-theme='classic-light'] .fin-dark-chrome .text-slate-200,
+  [data-theme='classic-light'] .fin-dark-chrome .text-slate-300,
+  [data-theme='classic-light'] .fin-window-header .text-slate-300,
+  [data-theme='classic-light'] .fin-total-dark .text-slate-300,
+  [data-theme='classic-light'] .fin-section-head .text-slate-300 {
+    color: #e2e8f0;
+  }
+
+  /* Clear golden focus indicator when stepping sequentially with Enter */
+  .fin-window button[data-field-control='true']:focus-visible,
+  .fin-window button[data-field-control='true']:focus {
+    border-color: #00a89d;
+    box-shadow: 0 0 0 2px rgba(0, 210, 190, 0.35);
+    outline: none;
+  }
+  .fin-window button[data-enter-submit='true']:focus-visible,
+  .fin-window button[data-enter-submit='true']:focus,
+  .fin-window button[type='submit']:focus-visible,
+  .fin-window button[type='submit']:focus {
+    box-shadow: 0 0 0 3px rgba(0, 210, 190, 0.6);
+    outline: none;
+  }
+
+  /* ============================================================================
+     تعميم ثيم «إصدار الحوالات» (3D Charcoal + Golden Yellow + Crisp Silver)
+     على جميع شاشات الأرشفة والسجل والأقسام والمستخدمين والإعدادات ونشرة الأسعار
+     ============================================================================ */
+  [data-theme] .fin-theme.fin-archive-surface,
+  .fin-theme.fin-archive-surface {
+    color-scheme: light;
+    color: #071115;
+  }
+
+  /* 1. النوافذ والإطارات الرئيسية: 3D Brushed Titanium Silver Panel (.fin-window) */
+  [data-theme] .fin-theme.fin-archive-surface .bg-\[\#142238\],
+  [data-theme] .fin-theme.fin-archive-surface .bg-\[\#142238\]\/90,
+  [data-theme] .fin-theme.fin-archive-surface .bg-\[\#1e293b\],
+  [data-theme] .fin-theme.fin-archive-surface .bg-\[\#0f172a\],
+  [data-theme] .fin-theme.fin-archive-surface .bg-\[\#111c30\],
+  .fin-theme.fin-archive-surface .bg-\[\#142238\],
+  .fin-theme.fin-archive-surface .bg-\[\#142238\]\/90,
+  .fin-theme.fin-archive-surface .bg-\[\#1e293b\],
+  .fin-theme.fin-archive-surface .bg-\[\#0f172a\],
+  .fin-theme.fin-archive-surface .bg-\[\#111c30\] {
+    background: linear-gradient(160deg, #f3f5f6 0%, #e4e8eb 38%, #d2d8dc 78%, #c2c9ce 100%);
+    border-color: #96a1a8;
+    color: #071115;
+    box-shadow:
+      0 16px 36px -12px rgba(2, 10, 13, 0.52),
+      0 4px 12px -4px rgba(5, 7, 8, 0.28),
+      inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  }
+
+  /* 2. رؤوس الأقسام والجداول: Carbon-Fiber Weave + Petrol Mist + Petronas/Silver/Volt Trim */
+  [data-theme] .fin-theme.fin-archive-surface .bg-\[\#0e192a\],
+  [data-theme] .fin-theme.fin-archive-surface .bg-\[\#0e192a\]\/70,
+  [data-theme] .fin-theme.fin-archive-surface .bg-\[\#0e1828\]\/95,
+  [data-theme] .fin-theme.fin-archive-surface .bg-\[\#0e1828\]\/50,
+  [data-theme] .fin-theme.fin-archive-surface thead:not(.fin-thead-silver):not(#printable-account-statement-sheet *):not(.paper-sheet *):not(.print-page *),
+  .fin-theme.fin-archive-surface .bg-\[\#0e192a\],
+  .fin-theme.fin-archive-surface .bg-\[\#0e192a\]\/70,
+  .fin-theme.fin-archive-surface .bg-\[\#0e1828\]\/95,
+  .fin-theme.fin-archive-surface .bg-\[\#0e1828\]\/50,
+  .fin-theme.fin-archive-surface thead:not(.fin-thead-silver):not(#printable-account-statement-sheet *):not(.paper-sheet *):not(.print-page *) {
+    background-image:
+      repeating-linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.028) 0px,
+        rgba(255, 255, 255, 0.028) 1px,
+        transparent 1px,
+        transparent 4px
+      ),
+      linear-gradient(108deg, #050a0d 0%, #10242b 46%, #1f3d44 82%, #314b50 100%);
+    border-color: #293f4f;
+    border-bottom-color: #00d2be;
+    color: #ffffff;
+  }
+
+  /* 3. البطاقات والصناديق الداخلية المرتفعة: Crisp White-Silver (.fin-panel) */
+  [data-theme] .fin-theme.fin-archive-surface .bg-\[\#0a121e\]:not(.theme-swatch-chip),
+  [data-theme] .fin-theme.fin-archive-surface .bg-\[\#0a121e\]\/85,
+  [data-theme] .fin-theme.fin-archive-surface .bg-\[\#0a121e\]\/75,
+  [data-theme] .fin-theme.fin-archive-surface .bg-\[\#0a121e\]\/60,
+  [data-theme] .fin-theme.fin-archive-surface .bg-\[\#0c1424\],
+  [data-theme] .fin-theme.fin-archive-surface .bg-\[\#0b1526\],
+  [data-theme] .fin-theme.fin-archive-surface .bg-slate-950:not(.fin-dark-chrome),
+  [data-theme] .fin-theme.fin-archive-surface .bg-slate-900:not(.fin-dark-chrome):not(thead *),
+  [data-theme] .fin-theme.fin-archive-surface .bg-slate-900\/80,
+  [data-theme] .fin-theme.fin-archive-surface .bg-slate-900\/50,
+  .fin-theme.fin-archive-surface .bg-\[\#0a121e\]:not(.theme-swatch-chip),
+  .fin-theme.fin-archive-surface .bg-\[\#0a121e\]\/85,
+  .fin-theme.fin-archive-surface .bg-\[\#0a121e\]\/75,
+  .fin-theme.fin-archive-surface .bg-\[\#0a121e\]\/60,
+  .fin-theme.fin-archive-surface .bg-\[\#0c1424\],
+  .fin-theme.fin-archive-surface .bg-\[\#0b1526\],
+  .fin-theme.fin-archive-surface .bg-slate-950:not(.fin-dark-chrome),
+  .fin-theme.fin-archive-surface .bg-slate-900:not(.fin-dark-chrome):not(thead *),
+  .fin-theme.fin-archive-surface .bg-slate-900\/80,
+  .fin-theme.fin-archive-surface .bg-slate-900\/50 {
+    background: linear-gradient(180deg, #ffffff 0%, #f5f7fa 100%);
+    border-color: #bcc7cf;
+    color: #071115;
+    box-shadow: inset 0 1px 0 #ffffff, 0 2px 5px rgba(15, 23, 42, 0.05);
+  }
+
+  /* الأزرار الثانوية والشارات الرمادية الفضية */
+  [data-theme] .fin-theme.fin-archive-surface .bg-slate-800:not(thead *),
+  [data-theme] .fin-theme.fin-archive-surface .bg-slate-800\/70,
+  [data-theme] .fin-theme.fin-archive-surface .bg-slate-800\/50,
+  [data-theme] .fin-theme.fin-archive-surface .bg-slate-800\/40,
+  [data-theme] .fin-theme.fin-archive-surface .bg-slate-700,
+  .fin-theme.fin-archive-surface .bg-slate-800:not(thead *),
+  .fin-theme.fin-archive-surface .bg-slate-800\/70,
+  .fin-theme.fin-archive-surface .bg-slate-800\/50,
+  .fin-theme.fin-archive-surface .bg-slate-800\/40,
+  .fin-theme.fin-archive-surface .bg-slate-700 {
+    background: linear-gradient(180deg, #ffffff 0%, #e4e9f1 100%);
+    border-color: #aab6c0;
+    color: #071115;
+  }
+
+  [data-theme] .fin-theme.fin-archive-surface .hover\:bg-slate-700:hover,
+  [data-theme] .fin-theme.fin-archive-surface .hover\:bg-slate-800:hover,
+  [data-theme] .fin-theme.fin-archive-surface .hover\:bg-slate-800\/40:hover,
+  [data-theme] .fin-theme.fin-archive-surface .hover\:bg-slate-800\/50:hover,
+  [data-theme] .fin-theme.fin-archive-surface .hover\:bg-slate-800\/30:hover {
+    background-color: #e3f8f5;
+  }
+
+  /* 4. الأزرار الداكنة والذهبية 3D */
+  [data-theme] .fin-theme.fin-archive-surface .bg-\[\#1b3a4b\],
+  .fin-theme.fin-archive-surface .bg-\[\#1b3a4b\] {
+    background: linear-gradient(180deg, #2a4151 0%, #16252f 100%);
+    border-color: #091015;
+    color: #ffffff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 2px 5px rgba(0, 0, 0, 0.24);
+  }
+  [data-theme] .fin-theme.fin-archive-surface .bg-amber-500,
+  [data-theme] .fin-theme.fin-archive-surface .bg-amber-400,
+  .fin-theme.fin-archive-surface .bg-amber-500,
+  .fin-theme.fin-archive-surface .bg-amber-400 {
+    background: linear-gradient(180deg, #5ef7e8 0%, #00d2be 55%, #00968d 100%);
+    border-color: #007673;
+    color: #071115;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 2px 5px rgba(0, 0, 0, 0.2);
+  }
+  [data-theme] .fin-theme.fin-archive-surface .hover\:bg-amber-400:hover,
+  [data-theme] .fin-theme.fin-archive-surface .hover\:bg-amber-300:hover {
+    filter: brightness(1.05);
+  }
+
+  /* 5. الحدود والفواصل */
+  [data-theme] .fin-theme.fin-archive-surface .border-slate-800:not(.fin-dark-chrome),
+  [data-theme] .fin-theme.fin-archive-surface .border-slate-800\/80,
+  [data-theme] .fin-theme.fin-archive-surface .border-slate-700,
+  [data-theme] .fin-theme.fin-archive-surface .border-slate-700\/80,
+  [data-theme] .fin-theme.fin-archive-surface .border-slate-900 {
+    border-color: #bcc7cf;
+  }
+  [data-theme] .fin-theme.fin-archive-surface .divide-slate-800 > :not(:last-child),
+  [data-theme] .fin-theme.fin-archive-surface .divide-slate-800\/80 > :not(:last-child),
+  [data-theme] .fin-theme.fin-archive-surface .divide-slate-700 > :not(:last-child) {
+    border-color: #d6dde8;
+  }
+
+  /* 6. حقول الإدخال داخل النوافذ (أبيض ناصع بحواف فضية وتوهج ذهبي) */
+  [data-theme] .fin-theme.fin-archive-surface input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not(.paper-sheet *):not(.print-page *),
+  [data-theme] .fin-theme.fin-archive-surface select:not(.paper-sheet *):not(.print-page *),
+  [data-theme] .fin-theme.fin-archive-surface textarea:not(.paper-sheet *):not(.print-page *),
+  .fin-theme.fin-archive-surface input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not(.paper-sheet *):not(.print-page *),
+  .fin-theme.fin-archive-surface select:not(.paper-sheet *):not(.print-page *),
+  .fin-theme.fin-archive-surface textarea:not(.paper-sheet *):not(.print-page *) {
+    background: #ffffff;
+    background-color: #ffffff;
+    border-color: #b0bcc6;
+    color: #071115;
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.08), 0 1px 0 rgba(255, 255, 255, 0.7);
+  }
+  [data-theme] .fin-theme.fin-archive-surface input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+  [data-theme] .fin-theme.fin-archive-surface select:focus,
+  [data-theme] .fin-theme.fin-archive-surface textarea:focus {
+    border-color: #00a89d;
+    box-shadow: 0 0 0 3px rgba(0, 210, 190, 0.28);
+  }
+  [data-theme] .fin-theme.fin-archive-surface input::placeholder,
+  [data-theme] .fin-theme.fin-archive-surface textarea::placeholder,
+  .fin-theme.fin-archive-surface input::placeholder,
+  .fin-theme.fin-archive-surface textarea::placeholder {
+    color: #6b7280;
+  }
+
+  /* حقول البحث داخل الهيدر الفحمي الداكن تبقى واضحة ومقروءة */
+  [data-theme] .fin-theme.fin-archive-surface .bg-\[\#0e192a\] input,
+  [data-theme] .fin-theme.fin-archive-surface .bg-\[\#0e192a\] select,
+  [data-theme] .fin-theme.fin-archive-surface .fin-window-header input,
+  [data-theme] .fin-theme.fin-archive-surface .fin-window-header select {
+    background: #ffffff;
+    color: #071115;
+  }
+
+  /* 7. تدرج ألوان النصوص والعناوين على الخلفيات الفضية */
+  [data-theme] .fin-theme.fin-archive-surface .text-white:not(.bg-\[\#0e192a\] *):not(.bg-\[\#0e1828\]\/95 *):not(thead *):not(.fin-dark-chrome *):not(.fin-window-header *):not(.fin-section-head *):not(.fin-total-dark *):not(.fin-btn-dark):not(.fin-btn-dark *):not(.fin-btn-emerald):not(.fin-btn-emerald *):not(.fin-btn-danger):not(.fin-btn-danger *):not(.bg-\[\#1b3a4b\]):not(.bg-\[\#1b3a4b\] *):not(.bg-emerald-600):not(.bg-emerald-600 *):not(.bg-emerald-500):not(.bg-emerald-500 *):not(.bg-rose-600):not(.bg-rose-600 *):not(.bg-rose-500):not(.bg-rose-500 *):not(.bg-blue-600):not(.bg-blue-600 *):not(.bg-indigo-600):not(.bg-indigo-600 *):not(.bg-purple-600):not(.bg-purple-600 *):not(.bg-amber-600):not(.bg-amber-600 *):not(.bg-sky-600):not(.bg-sky-600 *),
+  [data-theme] .fin-theme.fin-archive-surface .text-slate-100:not(.bg-\[\#0e192a\] *):not(thead *):not(.fin-dark-chrome *):not(.fin-window-header *):not(.fin-section-head *):not(.fin-total-dark *),
+  [data-theme] .fin-theme.fin-archive-surface .text-slate-200:not(.bg-\[\#0e192a\] *):not(thead *):not(.fin-dark-chrome *):not(.fin-window-header *):not(.fin-section-head *):not(.fin-total-dark *) {
+    color: #071115;
+  }
+  [data-theme] .fin-theme.fin-archive-surface .text-slate-300:not(.bg-\[\#0e192a\] *):not(thead *):not(.fin-dark-chrome *):not(.fin-window-header *):not(.fin-section-head *):not(.fin-total-dark *) {
+    color: #334155;
+  }
+  [data-theme] .fin-theme.fin-archive-surface .text-slate-400:not(.bg-\[\#0e192a\] *):not(thead *):not(.fin-dark-chrome *):not(.fin-window-header *):not(.fin-section-head *):not(.fin-total-dark *) {
+    color: #475569;
+  }
+  [data-theme] .fin-theme.fin-archive-surface .text-slate-500:not(.bg-\[\#0e192a\] *):not(thead *):not(.fin-dark-chrome *):not(.fin-window-header *):not(.fin-section-head *):not(.fin-total-dark *) {
+    color: #525b68;
+  }
+  [data-theme] .fin-theme.fin-archive-surface .text-slate-600 {
+    color: #64748b;
+  }
+  [data-theme] .fin-theme.fin-archive-surface .text-amber-300:not(.bg-\[\#0e192a\] *):not(thead *):not(.fin-dark-chrome *):not(.fin-window-header *):not(.fin-section-head *):not(.fin-total-dark *):not(.bg-\[\#1b3a4b\] *),
+  [data-theme] .fin-theme.fin-archive-surface .text-amber-400:not(.bg-\[\#0e192a\] *):not(thead *):not(.fin-dark-chrome *):not(.fin-window-header *):not(.fin-section-head *):not(.fin-total-dark *):not(.bg-\[\#1b3a4b\] *),
+  [data-theme] .fin-theme.fin-archive-surface .text-amber-200:not(.bg-\[\#0e192a\] *):not(thead *):not(.fin-dark-chrome *) {
+    color: #006967;
+  }
+  [data-theme] .fin-theme.fin-archive-surface .text-emerald-300:not(.bg-\[\#0e192a\] *):not(thead *):not(.bg-emerald-600 *),
+  [data-theme] .fin-theme.fin-archive-surface .text-emerald-400:not(.bg-\[\#0e192a\] *):not(thead *):not(.bg-emerald-600 *) {
+    color: #047857;
+  }
+  [data-theme] .fin-theme.fin-archive-surface .text-rose-200:not(.bg-\[\#0e192a\] *):not(thead *):not(.bg-rose-600 *),
+  [data-theme] .fin-theme.fin-archive-surface .text-rose-300:not(.bg-\[\#0e192a\] *):not(thead *):not(.bg-rose-600 *),
+  [data-theme] .fin-theme.fin-archive-surface .text-rose-400:not(.bg-\[\#0e192a\] *):not(thead *):not(.bg-rose-600 *) {
+    color: #be123c;
+  }
+  [data-theme] .fin-theme.fin-archive-surface .text-sky-300,
+  [data-theme] .fin-theme.fin-archive-surface .text-sky-400,
+  [data-theme] .fin-theme.fin-archive-surface .text-blue-300,
+  [data-theme] .fin-theme.fin-archive-surface .text-blue-400 {
+    color: #0369a1;
+  }
+  [data-theme] .fin-theme.fin-archive-surface .text-purple-300,
+  [data-theme] .fin-theme.fin-archive-surface .text-purple-400,
+  [data-theme] .fin-theme.fin-archive-surface .text-indigo-300 {
+    color: #5b21b6;
+  }
+
+  /* الحفاظ على النصوص البيضاء والذهبية داخل الأشرطة الداكنة ورؤوس الجداول */
+  [data-theme] .fin-theme.fin-archive-surface .bg-\[\#0e192a\] .text-white,
+  [data-theme] .fin-theme.fin-archive-surface .bg-\[\#0e1828\]\/95 .text-white,
+  [data-theme] .fin-theme.fin-archive-surface thead:not(.fin-thead-silver):not(#printable-account-statement-sheet *):not(.paper-sheet *):not(.print-page *) .text-white,
+  [data-theme] .fin-theme.fin-archive-surface thead:not(.fin-thead-silver):not(#printable-account-statement-sheet *):not(.paper-sheet *):not(.print-page *) th,
+  [data-theme] .fin-theme.fin-archive-surface .bg-\[\#1b3a4b\],
+  [data-theme] .fin-theme.fin-archive-surface .bg-\[\#1b3a4b\] .text-white,
+  [data-theme] .fin-theme.fin-archive-surface .bg-emerald-600,
+  [data-theme] .fin-theme.fin-archive-surface .bg-emerald-600 *,
+  [data-theme] .fin-theme.fin-archive-surface .bg-rose-600,
+  [data-theme] .fin-theme.fin-archive-surface .bg-rose-600 *,
+  [data-theme] .fin-theme.fin-archive-surface .bg-blue-600,
+  [data-theme] .fin-theme.fin-archive-surface .bg-blue-600 *,
+  [data-theme] .fin-theme.fin-archive-surface .bg-indigo-600,
+  [data-theme] .fin-theme.fin-archive-surface .bg-indigo-600 *,
+  [data-theme] .fin-theme.fin-archive-surface .bg-purple-600,
+  [data-theme] .fin-theme.fin-archive-surface .bg-purple-600 *,
+  [data-theme] .fin-theme.fin-archive-surface .bg-amber-600,
+  [data-theme] .fin-theme.fin-archive-surface .bg-amber-600 * {
+    color: #ffffff;
+  }
+  [data-theme] .fin-theme.fin-archive-surface .bg-\[\#0e192a\] .text-amber-300,
+  [data-theme] .fin-theme.fin-archive-surface .bg-\[\#0e192a\] .text-amber-400,
+  [data-theme] .fin-theme.fin-archive-surface .bg-\[\#1b3a4b\] .text-amber-300,
+  [data-theme] .fin-theme.fin-archive-surface .bg-\[\#1b3a4b\] .text-amber-400,
+  [data-theme] .fin-theme.fin-archive-surface thead .text-amber-400 {
+    color: #2ee6d5;
+  }
+  [data-theme] .fin-theme.fin-archive-surface .bg-\[\#0e192a\] .text-slate-300,
+  [data-theme] .fin-theme.fin-archive-surface .bg-\[\#0e192a\] .text-slate-400 {
+    color: #cbd5e1;
+  }
+  [data-theme] .fin-theme.fin-archive-surface .bg-amber-500,
+  [data-theme] .fin-theme.fin-archive-surface .bg-amber-500 *,
+  [data-theme] .fin-theme.fin-archive-surface .bg-amber-400,
+  [data-theme] .fin-theme.fin-archive-surface .bg-amber-400 * {
+    color: #071115;
+  }
+
+  /* 8. تنبيهات الحالة الفاتحة الواضحة */
+  [data-theme] .fin-theme.fin-archive-surface .bg-emerald-950\/80,
+  [data-theme] .fin-theme.fin-archive-surface .bg-emerald-950\/40,
+  [data-theme] .fin-theme.fin-archive-surface .bg-emerald-950\/30 {
+    background-color: #ecfdf5;
+    border-color: #6ee7b7;
+    color: #065f46;
+  }
+  [data-theme] .fin-theme.fin-archive-surface .bg-rose-950\/80,
+  [data-theme] .fin-theme.fin-archive-surface .bg-rose-950\/60,
+  [data-theme] .fin-theme.fin-archive-surface .bg-rose-950\/40,
+  [data-theme] .fin-theme.fin-archive-surface .bg-rose-950\/30 {
+    background-color: #fff1f2;
+    border-color: #fda4af;
+    color: #9f1239;
+  }
+  [data-theme] .fin-theme.fin-archive-surface .bg-amber-950\/70,
+  [data-theme] .fin-theme.fin-archive-surface .bg-amber-950\/40,
+  [data-theme] .fin-theme.fin-archive-surface .bg-amber-950\/30,
+  [data-theme] .fin-theme.fin-archive-surface .bg-amber-900\/30,
+  [data-theme] .fin-theme.fin-archive-surface .bg-amber-900\/20 {
+    background-color: #e6faf7;
+    border-color: #00d2be;
+    color: #005250;
+  }
+  /* توحيد درجات amber التزيينية داخل جميع شاشات الثيم لتتحول إلى التركواز المعدني */
+  .fin-theme .bg-amber-50:not(.paper-sheet *):not(.print-page *),
+  .fin-theme .bg-amber-50\/80:not(.paper-sheet *):not(.print-page *),
+  .fin-theme .bg-amber-50\/70:not(.paper-sheet *):not(.print-page *),
+  .fin-theme .bg-amber-50\/50:not(.paper-sheet *):not(.print-page *) {
+    background-color: #e6faf7;
+  }
+  .fin-theme .bg-amber-100:not(.paper-sheet *):not(.print-page *),
+  .fin-theme .bg-amber-100\/70:not(.paper-sheet *):not(.print-page *),
+  .fin-theme .bg-amber-200\/90:not(.paper-sheet *):not(.print-page *) {
+    background-color: #ccf4ef;
+  }
+  .fin-theme .bg-amber-400\/20:not(.paper-sheet *):not(.print-page *),
+  .fin-theme .bg-amber-500\/20:not(.paper-sheet *):not(.print-page *),
+  .fin-theme .bg-amber-500\/15:not(.paper-sheet *):not(.print-page *),
+  .fin-theme .bg-amber-500\/10:not(.paper-sheet *):not(.print-page *) {
+    background-color: rgba(0, 210, 190, 0.16);
+  }
+  .fin-theme .hover\:bg-amber-50:hover:not(.paper-sheet *):not(.print-page *),
+  .fin-theme .hover\:bg-amber-50\/50:hover:not(.paper-sheet *):not(.print-page *),
+  .fin-theme .hover\:bg-amber-100:hover:not(.paper-sheet *):not(.print-page *),
+  .fin-theme .hover\:bg-amber-100\/70:hover:not(.paper-sheet *):not(.print-page *) {
+    background-color: #daf6f2;
+  }
+  .fin-theme .border-amber-200:not(.paper-sheet *):not(.print-page *),
+  .fin-theme .border-amber-300:not(.paper-sheet *):not(.print-page *) {
+    border-color: #7ee3d7;
+  }
+  .fin-theme .border-amber-400:not(.paper-sheet *):not(.print-page *),
+  .fin-theme .border-amber-400\/50:not(.paper-sheet *):not(.print-page *),
+  .fin-theme .border-amber-400\/40:not(.paper-sheet *):not(.print-page *),
+  .fin-theme .border-amber-400\/35:not(.paper-sheet *):not(.print-page *),
+  .fin-theme .border-amber-500:not(.paper-sheet *):not(.print-page *),
+  .fin-theme .border-amber-500\/40:not(.paper-sheet *):not(.print-page *),
+  .fin-theme .border-amber-500\/50:not(.paper-sheet *):not(.print-page *) {
+    border-color: rgba(0, 210, 190, 0.65);
+  }
+  .fin-theme .hover\:border-amber-400\/35:hover,
+  .fin-theme .focus\:border-amber-500:focus,
+  .fin-theme .focus-visible\:ring-amber-400:focus-visible {
+    border-color: #00d2be;
+    --tw-ring-color: rgba(0, 210, 190, 0.55);
+  }
+  .fin-theme .text-amber-950:not(.paper-sheet *):not(.print-page *),
+  .fin-theme .text-amber-900:not(.paper-sheet *):not(.print-page *),
+  .fin-theme .text-amber-800:not(.paper-sheet *):not(.print-page *),
+  .fin-theme .text-amber-700:not(.paper-sheet *):not(.print-page *) {
+    color: #005250;
+  }
+  .fin-theme .text-amber-300:not(.paper-sheet *):not(.print-page *),
+  .fin-theme .text-amber-400:not(.paper-sheet *):not(.print-page *),
+  .fin-theme .text-amber-200:not(.paper-sheet *):not(.print-page *) {
+    color: #2ee6d5;
+  }
+  .fin-theme .group:hover .group-hover\:text-amber-300 {
+    color: #2ee6d5;
+  }
+  .fin-theme .bg-amber-500:not(.paper-sheet *):not(.print-page *) {
+    background: linear-gradient(180deg, #5ef7e8 0%, #00d2be 55%, #00968d 100%);
+    color: #071115;
+  }
+  .fin-theme .hover\:bg-amber-400:hover:not(.paper-sheet *):not(.print-page *) {
+    filter: brightness(1.06);
+  }
+  .fin-theme .bg-amber-500\/20:hover,
+  .fin-theme .hover\:bg-amber-500\/30:hover {
+    background-color: rgba(0, 210, 190, 0.24);
+  }
+  [data-theme] .fin-theme.fin-archive-surface .bg-blue-950\/50,
+  [data-theme] .fin-theme.fin-archive-surface .bg-blue-900\/30,
+  [data-theme] .fin-theme.fin-archive-surface .bg-sky-950\/50 {
+    background-color: #eff6ff;
+    border-color: #93c5fd;
+    color: #1e3a8a;
+  }
+  [data-theme] .fin-theme.fin-archive-surface .bg-indigo-950\/40,
+  [data-theme] .fin-theme.fin-archive-surface .bg-purple-950\/40,
+  [data-theme] .fin-theme.fin-archive-surface .bg-purple-900\/30 {
+    background-color: #f5f3ff;
+    border-color: #c4b5fd;
+    color: #4c1d95;
+  }
+
+  /* 9. صفوف الجداول بنمط .fin-table */
+  [data-theme] .fin-theme.fin-archive-surface table tbody tr:nth-child(even) {
+    background-color: #f6f8fb;
+  }
+  [data-theme] .fin-theme.fin-archive-surface table tbody tr:nth-child(odd) {
+    background-color: #ffffff;
+  }
+  [data-theme] .fin-theme.fin-archive-surface table tbody tr:hover {
+    background-color: #e3f8f5;
+  }
+
+  /* 10. النوافذ المنبثقة (Modals) داخل الأرشفة بنمط .fin-window */
+  [data-theme] .fin-theme.fin-archive-surface .fixed.inset-0[class*="bg-"] {
+    background-color: rgba(11, 13, 18, 0.72);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+  [data-theme] .fin-theme.fin-archive-surface .fixed.inset-0[class*="bg-"] > div[class*="rounded-"]:not(.paper-sheet):not(.print-page) {
+    background: linear-gradient(180deg, #f2f5f7 0%, #e1e7ec 100%);
+    border-color: #adb9c2;
+    color: #071115;
+    box-shadow: 0 24px 50px -12px rgba(0, 0, 0, 0.65);
+  }
+
+  /* 11. الحفاظ على أوراق الطباعة الرسمية بيضاء ناصعة بحبر داكن */
+  [data-theme] .fin-theme.fin-archive-surface .paper-sheet,
+  [data-theme] .fin-theme.fin-archive-surface .print-page {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+  }
+  [data-theme] .fin-theme.fin-archive-surface .paper-sheet *,
+  [data-theme] .fin-theme.fin-archive-surface .print-page * {
+    color: #0f172a;
+  }
+
+  /* 12. الحفاظ على لوحات .rate-light-surface المرتفعة داخل الإعدادات */
+  [data-theme] .fin-theme.fin-archive-surface .rate-light-surface {
+    background: linear-gradient(180deg, #ffffff 0%, #f5f7fa 100%) !important;
+    color: #071115 !important;
+    border-color: #bcc7cf !important;
+  }
+  [data-theme] .fin-theme.fin-archive-surface .rate-light-surface .bg-slate-900,
+  [data-theme] .fin-theme.fin-archive-surface .rate-light-surface .bg-slate-950 {
+    background: linear-gradient(180deg, #203440 0%, #0e171e 100%) !important;
+    color: #ffffff !important;
+  }
+  [data-theme] .fin-theme.fin-archive-surface .rate-light-surface .bg-slate-900 *,
+  [data-theme] .fin-theme.fin-archive-surface .rate-light-surface .bg-slate-950 * {
+    color: inherit;
+  }
+}
+
+/* ============================================================================
+   Rate Display Utilities & Hardware-Accelerated Marquee Animations
+   ============================================================================ */
+.font-fam-cairo, .font-fam-cairo * { font-family: 'Cairo', sans-serif !important; }
+.font-fam-tajawal, .font-fam-tajawal * { font-family: 'Tajawal', sans-serif !important; }
+.font-fam-alexandria, .font-fam-alexandria * { font-family: 'Alexandria', sans-serif !important; }
+.font-fam-ibm-plex, .font-fam-ibm-plex * { font-family: 'IBM Plex Sans Arabic', sans-serif !important; }
+.font-fam-almarai, .font-fam-almarai * { font-family: 'Almarai', sans-serif !important; }
+.font-fam-noto-sans, .font-fam-noto-sans * { font-family: 'Noto Sans Arabic', sans-serif !important; }
+.font-fam-kufi, .font-fam-kufi * { font-family: 'Noto Kufi Arabic', sans-serif !important; }
+.font-fam-mono, .font-fam-mono * { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important; }
+
+.font-w-normal, .font-w-normal * { font-weight: 400 !important; }
+.font-w-semibold, .font-w-semibold * { font-weight: 600 !important; }
+.font-w-bold, .font-w-bold * { font-weight: 700 !important; }
+.font-w-black, .font-w-black * { font-weight: 900 !important; }
+
+.font-mono-numbers {
+  font-feature-settings: "tnum";
+  font-variant-numeric: tabular-nums;
+}
+
+.font-sz-compact { font-size: 0.88rem; }
+.font-sz-normal { font-size: 1rem; }
+.font-sz-large { font-size: 1.125rem; }
+.font-sz-extra-large { font-size: 1.25rem; }
+
+.font-digital {
+  font-family: 'Chakra Petch', 'Cairo', monospace;
+  letter-spacing: 0.5px;
+}
+
+.currencies-table-scroll {
+  overflow-y: auto !important;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+.currencies-table-scroll::-webkit-scrollbar { width: 5px; }
+@media (min-width: 768px) {
+  .currencies-table-scroll::-webkit-scrollbar { width: 8px; }
+}
+.currencies-table-scroll::-webkit-scrollbar-track { background: transparent; }
+.currencies-table-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.45);
+  border-radius: 9999px;
+}
+.currencies-table-scroll::-webkit-scrollbar-thumb:hover { background: #008751; }
+
+@keyframes marquee-seamless-arabic {
+  0% { transform: translate3d(0, 0, 0); -webkit-transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); -webkit-transform: translate3d(-50%, 0, 0); }
+}
+.animate-marquee-arabic {
+  display: flex;
+  width: max-content;
+  flex-wrap: nowrap;
+  align-items: center;
+  white-space: nowrap;
+  line-height: normal;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  -webkit-transform: translate3d(0, 0, 0);
+  animation: marquee-seamless-arabic var(--ticker-duration, 30s) linear infinite !important;
+  -webkit-animation: marquee-seamless-arabic var(--ticker-duration, 30s) linear infinite !important;
+}
+
+@keyframes marquee-seamless-arabic-reverse {
+  0% { transform: translate3d(-50%, 0, 0); -webkit-transform: translate3d(-50%, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); -webkit-transform: translate3d(0, 0, 0); }
+}
+.animate-marquee-arabic-reverse {
+  display: flex;
+  width: max-content;
+  flex-wrap: nowrap;
+  align-items: center;
+  white-space: nowrap;
+  line-height: normal;
+  will-change: transform;
+  transform: translate3d(-50%, 0, 0);
+  -webkit-transform: translate3d(-50%, 0, 0);
+  animation: marquee-seamless-arabic-reverse var(--ticker-duration, 30s) linear infinite !important;
+  -webkit-animation: marquee-seamless-arabic-reverse var(--ticker-duration, 30s) linear infinite !important;
+}
+.animate-marquee-arabic:hover,
+.animate-marquee-arabic:focus,
+.animate-marquee-arabic:active,
+.animate-marquee-arabic-reverse:hover,
+.animate-marquee-arabic-reverse:focus,
+.animate-marquee-arabic-reverse:active {
+  animation-play-state: running !important;
+}
+
+@media (max-width: 767px) {
+  .control-panel-mobile { width: 100% !important; max-width: 100% !important; overflow: hidden !important; background: #f7faf9 !important; }
+  .control-panel-mobile > .flex-1 { display: block !important; min-height: calc(100dvh - 64px) !important; overflow: hidden !important; }
+  .control-panel-mobile > .flex-1 > aside { display: none !important; }
+  .control-panel-mobile > .flex-1 > .flex-1 { width: 100% !important; min-width: 0 !important; height: calc(100dvh - 64px) !important; min-height: 0 !important; overflow-y: auto !important; overflow-x: hidden !important; background: #f7faf9 !important; }
+}
+
+.cf-scroll {
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 201, 167, 0.55) transparent;
+}
+.cf-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+.cf-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.cf-scroll::-webkit-scrollbar-thumb {
+  background: rgba(0, 201, 167, 0.55);
+  border-radius: 9999px;
+}
+.cf-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 201, 167, 0.8);
+}
+

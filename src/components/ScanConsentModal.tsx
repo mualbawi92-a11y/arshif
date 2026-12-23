@@ -125,7 +125,7 @@ export const ScanConsentModal: React.FC<ScanConsentModalProps> = ({
           <div className="p-3.5 rounded-xl bg-[#142238] border border-slate-800 space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-slate-400">التعريف المستخدم:</span>
-              <span className="font-bold text-sky-300">
+              <span className="font-bold text-amber-300">
                 {chosenScanner?.protocol || 'WIA'} ({chosenScanner?.connectionType || 'USB'})
               </span>
             </div>

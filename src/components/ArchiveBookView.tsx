@@ -630,9 +630,6 @@ export const ArchiveBookView: React.FC<ArchiveBookViewProps> = ({
           <FolderArchive className="w-5 h-5 text-amber-400" />
           <span>أرشفة كتاب</span>
         </h2>
-        <p className="text-xs text-slate-400 mt-1">
-          تسجيل تفاصيل الكتاب (رقم، تاريخ، الجهة الصادر منها، الدائرة، والموضوع) مع إرفاقه صورة أو سكنر أو PDF ومعاينته
-        </p>
       </div>
 
       {/* تحذير إذا لم تكن هناك مجلدات */}
@@ -665,7 +662,7 @@ export const ArchiveBookView: React.FC<ArchiveBookViewProps> = ({
           </h3>
 
           {isAiExtracting && (
-            <span className="text-[11px] font-bold text-sky-300 flex items-center gap-1.5">
+            <span className="text-[11px] font-bold text-amber-300 flex items-center gap-1.5">
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
               <span>جاري قراءة البيانات تلقائياً بالذكاء الاصطناعي...</span>
             </span>
@@ -849,14 +846,14 @@ export const ArchiveBookView: React.FC<ArchiveBookViewProps> = ({
                 onClick={() => void handleDirectQuickScan(false)}
                 className={`p-3 rounded-xl border flex items-center justify-center gap-2 text-xs font-bold transition shadow-sm disabled:opacity-60 ${
                   attachmentType === 'scanner'
-                    ? 'bg-sky-500/20 text-sky-300 border-sky-500'
-                    : 'bg-[#0a121e] text-slate-300 border-slate-700 hover:border-sky-500/50 hover:text-white'
+                    ? 'bg-[#1b3a4b] text-amber-300 border-amber-400'
+                    : 'bg-[#0a121e] text-slate-300 border-slate-700 hover:border-amber-500/50 hover:text-white'
                 }`}
               >
                 {isDirectScanning ? (
-                  <Loader2 className="w-4 h-4 text-sky-400 animate-spin" />
+                  <Loader2 className="w-4 h-4 text-amber-400 animate-spin" />
                 ) : (
-                  <Scan className="w-4 h-4 text-sky-400" />
+                  <Scan className="w-4 h-4 text-amber-400" />
                 )}
                 <span>{isDirectScanning ? 'جاري السحب من السكنر...' : 'أخذه سكنر (سحب فوري)'}</span>
               </button>
@@ -1000,7 +997,7 @@ export const ArchiveBookView: React.FC<ArchiveBookViewProps> = ({
                         type="button"
                         disabled={isAiExtracting}
                         onClick={() => runAiExtraction(attachmentDataUrl, attachmentType)}
-                        className="px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-[11px] font-bold transition inline-flex items-center gap-1.5 disabled:opacity-50"
+                        className="px-3 py-1.5 rounded-lg bg-[#1b3a4b]/70 hover:bg-[#1b3a4b] text-amber-300 border border-amber-500/40 text-[11px] font-bold transition inline-flex items-center gap-1.5 disabled:opacity-50"
                       >
                         {isAiExtracting ? (
                           <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -1035,8 +1032,8 @@ export const ArchiveBookView: React.FC<ArchiveBookViewProps> = ({
 
                 {/* حالة القراءة التلقائية بالذكاء الاصطناعي */}
                 {isAiExtracting && (
-                  <div className="p-3 rounded-lg bg-sky-950/50 border border-sky-500/30 text-sky-200 text-xs flex items-center gap-2">
-                    <Loader2 className="w-4 h-4 animate-spin text-sky-400 shrink-0" />
+                  <div className="p-3 rounded-lg bg-[#1b3a4b]/50 border border-amber-500/30 text-amber-200 text-xs flex items-center gap-2">
+                    <Loader2 className="w-4 h-4 animate-spin text-amber-400 shrink-0" />
                     <span>
                       يتم الآن تحليل الصورة بالذكاء الاصطناعي لاستخراج: رقم الكتاب، التاريخ، الموضوع، الجهة، والدائرة...
                     </span>

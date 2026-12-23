@@ -17,6 +17,7 @@ import {
   getOrgDepartmentName,
   groupFoldersByOrgDepartment,
 } from '../utils/departmentTree';
+import { PortalDropdown } from '../modules/smart-ledger/components/common/PortalDropdown';
 
 interface SearchableFolderDropdownProps {
   value: string;
@@ -69,31 +70,12 @@ export const SearchableFolderDropdown: React.FC<SearchableFolderDropdownProps> =
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (!isOpen) return;
-    const handleOutside = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setIsOpen(false);
-      }
-    };
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setIsOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleOutside);
-    document.addEventListener('keydown', handleKey);
-    return () => {
-      document.removeEventListener('mousedown', handleOutside);
-      document.removeEventListener('keydown', handleKey);
-    };
-  }, [isOpen]);
-
-  useEffect(() => {
     if (isOpen) {
       setSearchQuery('');
-      window.setTimeout(() => {
+      const timer = window.setTimeout(() => {
         searchInputRef.current?.focus();
-      }, 20);
+      }, 30);
+      return () => window.clearTimeout(timer);
     }
   }, [isOpen]);
 
@@ -186,10 +168,6 @@ export const SearchableFolderDropdown: React.FC<SearchableFolderDropdownProps> =
         highlightedWhenEmpty && !value ? 'border-amber-500/70' : 'border-slate-700'
       }`;
 
-  const panelBase = isExplorer
-    ? 'absolute right-0 top-full mt-1.5 z-50 w-full min-w-[280px] rounded-xl bg-[#194257] border border-white/25 shadow-2xl overflow-hidden text-white'
-    : 'absolute right-0 top-full mt-1.5 z-50 w-full min-w-[280px] rounded-xl bg-[#142238] border border-slate-700 shadow-2xl overflow-hidden';
-
   const renderFolderRow = (item: FlattenedDepartment) => {
     const isSelected = value === item.dept.id;
     const indentClass =
@@ -260,12 +238,21 @@ export const SearchableFolderDropdown: React.FC<SearchableFolderDropdownProps> =
         />
       </button>
 
-      {isOpen && (
-        <div className={panelBase} role="listbox">
+      <PortalDropdown
+        isOpen={isOpen}
+        anchorRef={containerRef}
+        onClose={() => setIsOpen(false)}
+        align="right"
+        minWidth={280}
+        maxWidth={420}
+        maxHeight={360}
+        className={isExplorer ? '!bg-[#14394c]' : '!bg-[#142238]'}
+      >
+        <div role="listbox">
           {/* شريط البحث داخل القائمة المنسدلة */}
           <div
             className={`p-2 border-b ${
-              isExplorer ? 'border-white/20 bg-[#143749]' : 'border-slate-800 bg-[#0a121e]'
+              isExplorer ? 'border-white/20 bg-[#0e2d3d]' : 'border-slate-800 bg-[#0a121e]'
             }`}
           >
             <div className="relative">
@@ -403,7 +390,7 @@ export const SearchableFolderDropdown: React.FC<SearchableFolderDropdownProps> =
             )}
           </div>
         </div>
-      )}
+      </PortalDropdown>
     </div>
   );
 };

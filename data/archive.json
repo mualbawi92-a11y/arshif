@@ -1,6 +1,23 @@
 {
   "orgDepartments": [],
-  "departments": [],
+  "departments": [
+    {
+      "id": "clients_root",
+      "name": "ملفات العملاء",
+      "orgDepartmentId": null,
+      "parentId": null,
+      "section": "transactions",
+      "createdAt": "2026-11-25T12:54:32.093Z"
+    },
+    {
+      "id": "transfers_root",
+      "name": "ملفات الحوالات",
+      "orgDepartmentId": null,
+      "parentId": null,
+      "section": "transactions",
+      "createdAt": "2026-11-25T12:54:32.093Z"
+    }
+  ],
   "books": [],
   "template": null,
   "issuedBooks": [],

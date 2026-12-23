@@ -1,4 +1,5 @@
 import { getWindowsBridgeBat } from '../../shared/windowsBridgeScripts';
+import { GlobalSystemSettingsService } from './globalSystemSettings';
 
 export interface LocalScannerDevice {
   id: string;
@@ -37,7 +38,13 @@ export interface LocalBridgeStatus {
   error?: string;
 }
 
-const BRIDGE_URLS = ['http://127.0.0.1:18624', 'http://localhost:18624'];
+const DEFAULT_BRIDGE_URLS = ['http://127.0.0.1:18624', 'http://localhost:18624'];
+
+function getCandidateBridgeUrls(): string[] {
+  const configured = GlobalSystemSettingsService.getScannerBridgeUrl().replace(/\/+$/, '');
+  const list = [configured, ...DEFAULT_BRIDGE_URLS].filter(Boolean);
+  return Array.from(new Set(list));
+}
 
 async function fetchLocalBridge(url: string, init: RequestInit = {}): Promise<Response> {
   try {
@@ -152,8 +159,8 @@ export class ScannerBridgeService {
       }
     };
 
-    // فحص 127.0.0.1 أولاً ثم localhost بالتسلسل لتجنب تعارض نوافذ إذن الشبكة المحلية في Chrome
-    for (const baseUrl of BRIDGE_URLS) {
+    // فحص عنوان الخادم/الجسر المعتمد أولاً ثم localhost بالتسلسل لتجنب تعارض نوافذ إذن الشبكة المحلية في Chrome
+    for (const baseUrl of getCandidateBridgeUrls()) {
       try {
         return await probeBridgeUrl(baseUrl);
       } catch {
@@ -247,7 +254,7 @@ export class ScannerBridgeService {
     const isServerNative = status?.bridgeUrl === 'server-native';
     const scanUrl = isServerNative
       ? `/api/hardware/scan?${params.toString()}`
-      : `${status?.bridgeUrl || BRIDGE_URLS[0]}/scan?${params.toString()}`;
+      : `${status?.bridgeUrl || getCandidateBridgeUrls()[0]}/scan?${params.toString()}`;
 
     const response = isServerNative
       ? await fetch(scanUrl, { method: 'GET' })
@@ -309,7 +316,7 @@ export class ScannerBridgeService {
     const isServerNative = activeStatus.bridgeUrl === 'server-native';
     const printUrl = isServerNative
       ? '/api/hardware/print'
-      : `${activeStatus.bridgeUrl || BRIDGE_URLS[0]}/print`;
+      : `${activeStatus.bridgeUrl || getCandidateBridgeUrls()[0]}/print`;
 
     const printFetchInit: RequestInit = {
       method: 'POST',

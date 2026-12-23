@@ -493,9 +493,6 @@ export const ScannerModal: React.FC<ScannerModalProps> = ({
             </div>
             <div>
               <h2 className="text-base font-bold text-white">السحب المباشر من السكنر أو الكاميرا</h2>
-              <p className="text-xs text-slate-400">
-                سحب صفحات الكتاب مباشرة على شكل صور واضحة وحفظها في الأرشيف
-              </p>
             </div>
           </div>
 
@@ -809,7 +806,7 @@ export const ScannerModal: React.FC<ScannerModalProps> = ({
                             type="button"
                             disabled={rescanningIndex === idx || isScanning}
                             onClick={() => void handleRescanPage(idx)}
-                            className="p-1 rounded bg-sky-600 text-white hover:bg-sky-500 shadow disabled:opacity-50"
+                            className="p-1 rounded bg-[#1b3a4b] text-amber-300 hover:bg-[#234b60] shadow disabled:opacity-50"
                             title="إعادة مسح هذه الصفحة"
                           >
                             <RotateCcw className="w-3.5 h-3.5" />

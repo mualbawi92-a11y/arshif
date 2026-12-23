@@ -783,6 +783,8 @@ export class ArchiveStorage {
     defaultScannerId: '',
     defaultScannerName: '',
     networkScannerUrl: '',
+    regulaServiceUrl: 'http://localhost:8080',
+    regulaEnabled: true,
     defaultPrinterName: '',
     defaultCameraId: '',
     defaultCameraLabel: '',

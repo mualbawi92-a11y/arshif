@@ -127,9 +127,9 @@ export const WindowsBridgeSetupModal: React.FC<WindowsBridgeSetupModalProps> = (
         <div className="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
           {/* تنبيه إطار المعاينة */}
           {isInIframe && (
-            <div className="p-3.5 rounded-xl bg-sky-950/70 border border-sky-500/40 text-sky-100 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="p-3.5 rounded-xl bg-amber-950/60 border border-amber-500/40 text-amber-100 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-start gap-2 leading-relaxed">
-                <AlertCircle className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
+                <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
                 <span>
                   أنت تستخدم النظام داخل إطار معاينة؛ المتصفح قد يمنع الاتصال بـ <span className="font-mono">127.0.0.1</span> أو تحميل الملفات من داخل الإطار. افتح النظام في تبويب مستقل ليعمل الربط فوراً:
                 </span>
@@ -138,7 +138,7 @@ export const WindowsBridgeSetupModal: React.FC<WindowsBridgeSetupModalProps> = (
                 href={typeof window !== 'undefined' ? window.location.href : '#'}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-3.5 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-[11px] inline-flex items-center gap-1.5 shrink-0 transition"
+                className="px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-[11px] inline-flex items-center gap-1.5 shrink-0 transition"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
                 <span>فتح النظام في تبويب متصفح مستقل</span>

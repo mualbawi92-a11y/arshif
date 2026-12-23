@@ -18,23 +18,33 @@ import {
   Stamp,
 } from 'lucide-react';
 import jsPDF from 'jspdf';
-import { BookTemplateForm, IssuedBook } from '../types';
+import { BookTemplateForm, IssuedBook, SystemUser } from '../types';
 import { ArchiveStorage } from '../services/storage';
 import { renderPdfToImage } from '../services/pdfRenderer';
+import { hasUnifiedPermission } from '../services/unifiedPermissions';
 
 interface BookTemplateManagerProps {
+  currentUser?: SystemUser;
   currentTemplate: BookTemplateForm | null;
   onRefresh: () => void;
   onProceedToArchiveWithTemplate?: () => void;
 }
 
 export const BookTemplateManager: React.FC<BookTemplateManagerProps> = ({
+  currentUser,
   currentTemplate,
   onRefresh,
 }) => {
+  const canCreateBook = !currentUser || hasUnifiedPermission(currentUser, 'template', 'create');
+  const canEditTemplate = !currentUser || hasUnifiedPermission(currentUser, 'template', 'edit');
+  const canDeleteTemplate = !currentUser || hasUnifiedPermission(currentUser, 'template', 'delete');
+  const canPrintBook = !currentUser || hasUnifiedPermission(currentUser, 'template', 'print');
+
   const [isUploading, setIsUploading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
+  const [confirmDeleteTemplate, setConfirmDeleteTemplate] = useState(false);
+  const [confirmDeleteIssuedId, setConfirmDeleteIssuedId] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // حقول إصدار كتاب جديد اعتماداً على الفورمة
@@ -123,6 +133,10 @@ export const BookTemplateManager: React.FC<BookTemplateManagerProps> = ({
 
   // رفع فورمة الـ PDF وتحويل صفحتها الأولى إلى صورة عالية الدقة للدمج
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!canEditTemplate && !canCreateBook) {
+      setErrorMessage('ليس لديك صلاحية تعديل أو رفع فورمة الكتاب.');
+      return;
+    }
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -180,22 +194,33 @@ export const BookTemplateManager: React.FC<BookTemplateManagerProps> = ({
 
   // استعادة فورمة شركة عطاء الغري الرسمية المعتمدة
   const handleRestoreOfficialAtaaTemplate = async () => {
+    if (!canEditTemplate && !canCreateBook) {
+      setErrorMessage('ليس لديك صلاحية استعادة فورمة الكتاب.');
+      return;
+    }
     await ArchiveStorage.saveTemplateForm(ArchiveStorage.DEFAULT_OFFICIAL_TEMPLATE);
     onRefresh();
     setSuccessMessage('تم تفعيل فورمة شركة عطاء الغري للصرافة مساهمة خاصة بنجاح!');
     setTimeout(() => setSuccessMessage(''), 4000);
   };
 
-  const handleDeleteTemplate = async () => {
-    if (confirm('هل أنت متأكد من إزالة فورمة الكتاب الحالية؟')) {
-      await ArchiveStorage.deleteTemplateForm();
-      onRefresh();
+  const handleConfirmDeleteTemplate = async () => {
+    if (!canDeleteTemplate) {
+      setErrorMessage('ليس لديك صلاحية إزالة فورمة الكتاب.');
+      return;
     }
+    await ArchiveStorage.deleteTemplateForm();
+    setConfirmDeleteTemplate(false);
+    onRefresh();
   };
 
   // حفظ وإصدار كتاب جديد
   const handleIssueBook = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!canCreateBook) {
+      setErrorMessage('ليس لديك صلاحية إصدار كتب رسمية.');
+      return;
+    }
     setErrorMessage('');
 
     if (!issueNumber.trim()) {
@@ -246,15 +271,22 @@ export const BookTemplateManager: React.FC<BookTemplateManagerProps> = ({
     setTimeout(() => setSuccessMessage(''), 4000);
   };
 
-  const handleDeleteIssued = async (id: string, num: string) => {
-    if (confirm(`هل أنت متأكد من حذف الكتاب الصادر رقم (${num})؟`)) {
-      await ArchiveStorage.deleteIssuedBook(id);
-      loadIssued();
+  const handleConfirmDeleteIssued = async (id: string) => {
+    if (!canDeleteTemplate) {
+      setErrorMessage('ليس لديك صلاحية حذف الكتب الصادرة.');
+      return;
     }
+    await ArchiveStorage.deleteIssuedBook(id);
+    setConfirmDeleteIssuedId(null);
+    loadIssued();
   };
 
   // تنزيل كـ PDF رسمي مدمج مع الفورمة المعتمدة
   const handleDownloadIssuedPDF = (book: IssuedBook) => {
+    if (!canPrintBook) {
+      setErrorMessage('ليس لديك صلاحية طباعة أو تنزيل الكتب الرسمية.');
+      return;
+    }
     const pdf = new jsPDF({
       orientation: 'portrait',
       unit: 'pt',
@@ -317,22 +349,14 @@ export const BookTemplateManager: React.FC<BookTemplateManagerProps> = ({
   const templateBgImage = currentTemplate?.templateImageUrl || '/assets/letterhead_template.png';
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto text-right print:max-w-none print:space-y-0">
+    <div className="space-y-5 w-full max-w-[1220px] mx-auto text-right print:max-w-none print:space-y-0">
       {/* Header */}
       <div className="no-print p-5 rounded-2xl bg-[#142238] border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold border border-amber-500/30">
-              مطابق لنماذج كتب المطار والبنك المركزي
-            </span>
-          </div>
           <h2 className="text-xl font-bold text-white flex items-center gap-2">
             <FileText className="w-5 h-5 text-amber-400" />
             <span>إصدار كتاب على الفورمة الرسمية</span>
           </h2>
-          <p className="text-xs text-slate-400 mt-1">
-            بنفس أنواع الخطوط الرسمية (Amiri / Traditional Arabic) ونفس الأحجام والتباعد المعتمد في المخاطبات الرسمية
-          </p>
         </div>
 
         {/* Sub tabs */}
@@ -617,7 +641,7 @@ export const BookTemplateManager: React.FC<BookTemplateManagerProps> = ({
                       <button
                         type="button"
                         onClick={() => applyPreset('airport_official')}
-                        className="text-[11px] text-sky-400 hover:underline flex items-center gap-1"
+                        className="text-[11px] text-amber-300 hover:underline flex items-center gap-1"
                       >
                         <RotateCcw className="w-3 h-3" />
                         <span>إعادة ضبط القياسي</span>
@@ -744,15 +768,17 @@ export const BookTemplateManager: React.FC<BookTemplateManagerProps> = ({
                     </div>
                   </div>
 
-                  <div className="pt-2">
-                    <button
-                      type="submit"
-                      className="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 text-slate-950 font-black text-xs transition shadow-lg flex items-center justify-center gap-2"
-                    >
-                      <Send className="w-4 h-4" />
-                      <span>حفظ وإصدار الكتاب الرسمي</span>
-                    </button>
-                  </div>
+                  {canCreateBook && (
+                    <div className="pt-2">
+                      <button
+                        type="submit"
+                        className="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 text-slate-950 font-black text-xs transition shadow-lg flex items-center justify-center gap-2"
+                      >
+                        <Send className="w-4 h-4" />
+                        <span>حفظ وإصدار الكتاب الرسمي</span>
+                      </button>
+                    </div>
+                  )}
                 </form>
               </div>
             </div>
@@ -765,15 +791,17 @@ export const BookTemplateManager: React.FC<BookTemplateManagerProps> = ({
                   <span className="font-bold text-white">المعاينة الحية للكتاب فوق الفورمة الأصلية:</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => window.print()}
-                    className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] flex items-center gap-1.5 transition"
-                    title="طباعة عبر طابعة الحاسوب"
-                  >
-                    <Printer className="w-3.5 h-3.5" />
-                    <span>طباعة</span>
-                  </button>
+                  {canPrintBook && (
+                    <button
+                      type="button"
+                      onClick={() => window.print()}
+                      className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] flex items-center gap-1.5 transition"
+                      title="طباعة عبر طابعة الحاسوب"
+                    >
+                      <Printer className="w-3.5 h-3.5" />
+                      <span>طباعة</span>
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => {
@@ -793,7 +821,7 @@ export const BookTemplateManager: React.FC<BookTemplateManagerProps> = ({
               {/* ورقة الكتاب الرسمية المعروضة A4 Sheet Container */}
               <div
                 ref={letterSheetRef}
-                className="print-page relative bg-white text-slate-900 rounded-xl shadow-2xl border border-slate-300 overflow-hidden w-full aspect-[1/1.414] select-text"
+                className="paper-sheet print-page relative bg-white text-slate-900 rounded-xl shadow-2xl border border-slate-300 overflow-hidden w-full aspect-[1/1.414] select-text"
                 style={{
                   backgroundImage: `url("${templateBgImage}")`,
                   backgroundSize: '100% 100%',
@@ -976,33 +1004,35 @@ export const BookTemplateManager: React.FC<BookTemplateManagerProps> = ({
                 </span>
               </div>
 
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleRestoreOfficialAtaaTemplate}
-                  className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs transition flex items-center gap-1.5 border border-slate-700"
-                >
-                  <Building2 className="w-4 h-4" />
-                  <span>فورمة شركة عطاء الغري (كتب المطار)</span>
-                </button>
+              {(canEditTemplate || canCreateBook) && (
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleRestoreOfficialAtaaTemplate}
+                    className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs transition flex items-center gap-1.5 border border-slate-700"
+                  >
+                    <Building2 className="w-4 h-4" />
+                    <span>فورمة شركة عطاء الغري (كتب المطار)</span>
+                  </button>
 
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept=".pdf,application/pdf,image/*"
-                  onChange={handleFileUpload}
-                  className="hidden"
-                />
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept=".pdf,application/pdf,image/*"
+                    onChange={handleFileUpload}
+                    className="hidden"
+                  />
 
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition flex items-center gap-2 shadow"
-                >
-                  <FileUp className="w-4 h-4" />
-                  <span>رفع فورمة جديدة (PDF أو صورة)</span>
-                </button>
-              </div>
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition flex items-center gap-2 shadow"
+                  >
+                    <FileUp className="w-4 h-4" />
+                    <span>رفع فورمة جديدة (PDF أو صورة)</span>
+                  </button>
+                </div>
+              )}
             </div>
 
             {isUploading && (
@@ -1021,15 +1051,37 @@ export const BookTemplateManager: React.FC<BookTemplateManagerProps> = ({
                   <span className="text-xs font-bold text-white font-mono">{currentTemplate.name}</span>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={handleDeleteTemplate}
-                    className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-400 hover:text-white transition"
-                    title="إزالة الفورمة"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
+                {canDeleteTemplate && (
+                  <div className="flex items-center gap-2">
+                    {confirmDeleteTemplate ? (
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => void handleConfirmDeleteTemplate()}
+                          className="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold"
+                        >
+                          تأكيد الإزالة
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteTemplate(false)}
+                          className="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-[11px] font-bold"
+                        >
+                          إلغاء
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteTemplate(true)}
+                        className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-400 hover:text-white transition"
+                        title="إزالة الفورمة"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
 
               <div className="p-4 flex items-center justify-center bg-slate-950">
@@ -1107,44 +1159,67 @@ export const BookTemplateManager: React.FC<BookTemplateManagerProps> = ({
                           <button
                             type="button"
                             onClick={() => setPreviewingIssuedBook(book)}
-                            className="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/30 text-[11px] font-bold hover:bg-sky-500/30 transition flex items-center gap-1"
+                            className="px-2.5 py-1 rounded-lg bg-[#1b3a4b] text-amber-200 border border-amber-400/30 text-[11px] font-bold hover:bg-[#142238] transition flex items-center gap-1"
                           >
-                            <Eye className="w-3.5 h-3.5" />
+                            <Eye className="w-3.5 h-3.5 text-amber-300" />
                             <span>معاينة على الفورمة</span>
                           </button>
 
-                          {/* زر طباعة الكتاب مباشرة على الفورمة الرسمية */}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setPreviewingIssuedBook(book);
-                              setTimeout(() => window.print(), 180);
-                            }}
-                            className="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[11px] font-bold hover:bg-amber-500/30 transition flex items-center gap-1"
-                            title="طباعة الكتاب على الفورمة الرسمية"
-                          >
-                            <Printer className="w-3.5 h-3.5" />
-                            <span>طباعة</span>
-                          </button>
+                          {canPrintBook && (
+                            <>
+                              {/* زر طباعة الكتاب مباشرة على الفورمة الرسمية */}
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setPreviewingIssuedBook(book);
+                                  setTimeout(() => window.print(), 180);
+                                }}
+                                className="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[11px] font-bold hover:bg-amber-500/30 transition flex items-center gap-1"
+                                title="طباعة الكتاب على الفورمة الرسمية"
+                              >
+                                <Printer className="w-3.5 h-3.5" />
+                                <span>طباعة</span>
+                              </button>
 
-                          {/* زر تنزيل PDF رسمي مدمج بالفورمة */}
-                          <button
-                            type="button"
-                            onClick={() => handleDownloadIssuedPDF(book)}
-                            className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition"
-                            title="تنزيل كـ PDF رسمي"
-                          >
-                            <Download className="w-3.5 h-3.5" />
-                          </button>
+                              {/* زر تنزيل PDF رسمي مدمج بالفورمة */}
+                              <button
+                                type="button"
+                                onClick={() => handleDownloadIssuedPDF(book)}
+                                className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition"
+                                title="تنزيل كـ PDF رسمي"
+                              >
+                                <Download className="w-3.5 h-3.5" />
+                              </button>
+                            </>
+                          )}
 
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteIssued(book.id, book.bookNumber)}
-                            className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-400 hover:text-white transition"
-                            title="حذف"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
+                          {canDeleteTemplate && (confirmDeleteIssuedId === book.id ? (
+                            <div className="inline-flex items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() => void handleConfirmDeleteIssued(book.id)}
+                                className="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-bold"
+                              >
+                                تأكيد
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteIssuedId(null)}
+                                className="px-2 py-1 rounded-lg bg-slate-800 text-slate-300 text-[10px] font-bold"
+                              >
+                                إلغاء
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteIssuedId(book.id)}
+                              className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-400 hover:text-white transition"
+                              title="حذف"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          ))}
                         </div>
                       </td>
                     </tr>
@@ -1171,23 +1246,27 @@ export const BookTemplateManager: React.FC<BookTemplateManagerProps> = ({
               </div>
 
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleDownloadIssuedPDF(previewingIssuedBook)}
-                  className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs flex items-center gap-1.5 shadow"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>تنزيل كـ PDF</span>
-                </button>
+                {canPrintBook && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => handleDownloadIssuedPDF(previewingIssuedBook)}
+                      className="px-3 py-1.5 rounded-lg bg-[#1b3a4b] hover:bg-[#142238] text-white font-bold text-xs flex items-center gap-1.5 shadow border border-amber-400/30"
+                    >
+                      <Download className="w-3.5 h-3.5 text-amber-300" />
+                      <span>تنزيل كـ PDF</span>
+                    </button>
 
-                <button
-                  type="button"
-                  onClick={() => window.print()}
-                  className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow"
-                >
-                  <Printer className="w-3.5 h-3.5" />
-                  <span>طباعة رسمية A4</span>
-                </button>
+                    <button
+                      type="button"
+                      onClick={() => window.print()}
+                      className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow"
+                    >
+                      <Printer className="w-3.5 h-3.5" />
+                      <span>طباعة رسمية A4</span>
+                    </button>
+                  </>
+                )}
 
                 <button
                   type="button"
@@ -1202,7 +1281,7 @@ export const BookTemplateManager: React.FC<BookTemplateManagerProps> = ({
             {/* ورقة الكتاب المطبوعة على الفورمة الرسمية */}
             <div className="flex-1 overflow-y-auto p-4 md:p-8 bg-slate-300/80 flex items-center justify-center print-modal-reset">
               <div
-                className="print-page relative bg-white text-slate-900 shadow-2xl border border-slate-300 overflow-hidden w-full max-w-[650px] aspect-[1/1.414]"
+                className="paper-sheet print-page relative bg-white text-slate-900 shadow-2xl border border-slate-300 overflow-hidden w-full max-w-[650px] aspect-[1/1.414]"
                 style={{
                   backgroundImage: `url("${templateBgImage}")`,
                   backgroundSize: '100% 100%',

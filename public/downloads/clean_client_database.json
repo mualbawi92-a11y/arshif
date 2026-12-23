@@ -1,0 +1,54 @@
+{
+  "isClientEdition": true,
+  "usdData": {
+    "buy100": 0,
+    "sell100": 0,
+    "officialRate100": 132000,
+    "trend": "stable",
+    "lastUpdated": "12:00 م",
+    "notes": "أسعار الصرف اليومية",
+    "unitMode": "100usd"
+  },
+  "currencies": [],
+  "shopInfo": {
+    "name": "اسم الشركة للصرافة",
+    "subTitle": "أسعار الصرف والعملات الأجنبية",
+    "phone": "",
+    "location": "",
+    "tickerText": "مرحباً بكم • أسعار الصرف والعملات الأجنبية المباشرة",
+    "logoIcon": "Building2",
+    "showOfficialRate": false,
+    "showTicker": true,
+    "showGoldSection": false,
+    "pinCode": "1234",
+    "tickerSpeedSeconds": 55,
+    "fontFamily": "cairo",
+    "fontSize": "normal",
+    "fontSizePx": 16,
+    "fontWeight": "bold",
+    "customDomain": "ataarates.net",
+    "serverPort": 8844,
+    "enableHttps": false
+  },
+  "historyLogs": [
+    {
+      "id": "1",
+      "timestamp": "12:00 م",
+      "title": "تهيئة نسخة العميل الجديدة",
+      "detail": "تم تثبيت النظام بنجاح - نسخة العميل النظيفة جاهزة للإعداد."
+    }
+  ],
+  "users": [
+    {
+      "id": "admin-1",
+      "username": "admin",
+      "fullName": "مدير النظام",
+      "role": "admin",
+      "password": "",
+      "active": true
+    }
+  ],
+  "version": 1,
+  "lastUpdated": "2026-10-01T12:00:00.000Z",
+  "lastUpdatedTimestamp": 1790856000000
+}

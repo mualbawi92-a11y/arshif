@@ -6,9 +6,12 @@ import fsp from 'fs/promises';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 import {
+  AuthedRequest,
   CentralArchiveSchema,
   getEffectiveAllowedFolderIds,
+  hasSectionAction,
   readCentralArchiveSync,
+  readGlobalSystemSettingsSync,
   registerIdArchiveRoutes,
   requireAdmin,
   requireAuth,
@@ -17,6 +20,10 @@ import {
   writeCentralArchiveSync,
 } from './server/idArchiveModule';
 import { registerHardwareRoutes } from './server/hardwareModule';
+import { registerSmartLedgerRoutes } from './server/smartLedgerModule';
+import { getRateDisplayHealthMeta, registerRateDisplayRoutes } from './server/rateDisplayModule';
+import { registerReportDesignerRoutes } from './server/reportDesignerModule';
+import { isMobilePublicApiPath, registerMobileLinkRoutes } from './server/mobileLinkModule';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -82,33 +89,102 @@ async function removeAttachmentIfLocal(url?: string) {
   } catch {}
 }
 
+function resolveServerPort(): number {
+  const args = process.argv.slice(2);
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg.startsWith('--port=')) {
+      const val = Number(arg.slice('--port='.length));
+      if (Number.isFinite(val) && val > 0) return val;
+    } else if (arg === '--port' && i + 1 < args.length) {
+      const val = Number(args[i + 1]);
+      if (Number.isFinite(val) && val > 0) return val;
+    }
+  }
+  const envPort = Number(process.env.PORT);
+  if (Number.isFinite(envPort) && envPort > 0) return envPort;
+  return 3000;
+}
+
 const app = express();
-const port = process.env.PORT || 3000;
+const port = resolveServerPort();
 
 // High body limit for high-resolution scanned document pages and multi-page PDF archives
 app.use(express.json({ limit: '60mb' }));
 app.use(express.urlencoded({ limit: '60mb', extended: true }));
 
+// Dynamic Origin-validated CORS policy backed by Global System Settings (never wildcard '*')
+app.use((req: Request, res: Response, next) => {
+  const origin = req.headers.origin;
+  if (origin && typeof origin === 'string') {
+    try {
+      const globalSettings = readGlobalSystemSettingsSync();
+      const normalizedOrigin = origin.replace(/\/+$/, '').toLowerCase();
+      const allowList = new Set(
+        (globalSettings.corsAllowedOrigins || []).map((o) => o.replace(/\/+$/, '').toLowerCase())
+      );
+      if (globalSettings.primaryDomain) {
+        const dom = globalSettings.primaryDomain.toLowerCase();
+        const portSuffix =
+          globalSettings.serverPort && globalSettings.serverPort !== 80 && globalSettings.serverPort !== 443
+            ? `:${globalSettings.serverPort}`
+            : '';
+        allowList.add(`http://${dom}${portSuffix}`);
+        allowList.add(`https://${dom}${portSuffix}`);
+        allowList.add(`http://${dom}`);
+        allowList.add(`https://${dom}`);
+      }
+      const hostHeader = String(req.headers.host || '').toLowerCase();
+      const isSameHost =
+        Boolean(hostHeader) &&
+        (normalizedOrigin === `http://${hostHeader}` || normalizedOrigin === `https://${hostHeader}`);
+      if (isSameHost || allowList.has(normalizedOrigin) || isMobilePublicApiPath(req.path)) {
+        res.setHeader('Access-Control-Allow-Origin', origin);
+        res.setHeader('Vary', 'Origin');
+        res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
+        res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization');
+        res.setHeader('Access-Control-Allow-Credentials', 'true');
+      }
+    } catch {}
+  }
+  if (req.method === 'OPTIONS') {
+    return res.status(204).end();
+  }
+  return next();
+});
+
 // Multi-user auth, permission-enforced shared archive, and Archive/YYYY-MM-DD dated storage
 registerIdArchiveRoutes(app);
 registerHardwareRoutes(app);
+registerSmartLedgerRoutes(app);
+registerRateDisplayRoutes(app, Number(port));
+registerReportDesignerRoutes(app);
+registerMobileLinkRoutes(app);
 
-// Initialize GoogleGenAI SDK on server-side only
-const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY,
-  httpOptions: {
-    headers: {
-      'User-Agent': 'aistudio-build',
-    },
-  },
-});
+// Initialize GoogleGenAI SDK lazily on server-side only
+let cachedAiClient: GoogleGenAI | null = null;
+function getAiClient(): GoogleGenAI {
+  if (!cachedAiClient) {
+    cachedAiClient = new GoogleGenAI({
+      apiKey: process.env.GEMINI_API_KEY,
+      httpOptions: {
+        headers: {
+          'User-Agent': 'aistudio-build',
+        },
+      },
+    });
+  }
+  return cachedAiClient;
+}
 
 // Health check endpoint
 app.get('/api/health', (_req: Request, res: Response) => {
   res.json({
+    ok: true,
     status: 'ok',
     aiConfigured: Boolean(process.env.GEMINI_API_KEY),
     timestamp: new Date().toISOString(),
+    ...getRateDisplayHealthMeta(),
   });
 });
 
@@ -169,9 +245,13 @@ app.get('/api/archive/state', async (req: Request, res: Response) => {
   }
 });
 
-// Organizational Departments CRUD (Admin only) - الأقسام الرئيسية (ليست مجلدات)
-app.post('/api/archive/org-departments', requireAdmin, async (req: Request, res: Response) => {
+// Organizational Departments CRUD - الأقسام الرئيسية (ليست مجلدات)
+app.post('/api/archive/org-departments', requireAuth, async (req: AuthedRequest, res: Response) => {
   try {
+    const user = req.authUser!;
+    if (user.role !== 'admin' && !hasSectionAction(user, 'departments', 'create')) {
+      return res.status(403).json({ ok: false, error: 'ليس لديك صلاحية إنشاء الأقسام الرئيسية' });
+    }
     const name = String(req.body?.name || '').trim();
     const id = String(req.body?.id || '').trim() || `org-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
     if (!name) {
@@ -203,8 +283,12 @@ app.post('/api/archive/org-departments', requireAdmin, async (req: Request, res:
   }
 });
 
-app.put('/api/archive/org-departments/:id', requireAdmin, async (req: Request, res: Response) => {
+app.put('/api/archive/org-departments/:id', requireAuth, async (req: AuthedRequest, res: Response) => {
   try {
+    const user = req.authUser!;
+    if (user.role !== 'admin' && !hasSectionAction(user, 'departments', 'edit')) {
+      return res.status(403).json({ ok: false, error: 'ليس لديك صلاحية تعديل الأقسام الرئيسية' });
+    }
     const { id } = req.params;
     const name = String(req.body?.name || '').trim();
     if (!name) {
@@ -238,8 +322,12 @@ app.put('/api/archive/org-departments/:id', requireAdmin, async (req: Request, r
   }
 });
 
-app.delete('/api/archive/org-departments/:id', requireAdmin, async (req: Request, res: Response) => {
+app.delete('/api/archive/org-departments/:id', requireAuth, async (req: AuthedRequest, res: Response) => {
   try {
+    const user = req.authUser!;
+    if (user.role !== 'admin' && !hasSectionAction(user, 'departments', 'delete')) {
+      return res.status(403).json({ ok: false, error: 'ليس لديك صلاحية حذف الأقسام الرئيسية' });
+    }
     const { id } = req.params;
     const result = await withArchiveWriteLock(async () => {
       const db = await readCentralArchive();
@@ -275,9 +363,13 @@ app.delete('/api/archive/org-departments/:id', requireAdmin, async (req: Request
   }
 });
 
-// Folders CRUD (Admin only) - المجلدات التابعة للأقسام
-app.post('/api/archive/departments', requireAdmin, async (req: Request, res: Response) => {
+// Folders CRUD - المجلدات التابعة للأقسام
+app.post('/api/archive/departments', requireAuth, async (req: AuthedRequest, res: Response) => {
   try {
+    const user = req.authUser!;
+    if (user.role !== 'admin' && !hasSectionAction(user, 'departments', 'create')) {
+      return res.status(403).json({ ok: false, error: 'ليس لديك صلاحية إنشاء المجلدات' });
+    }
     const dept = req.body;
     if (!dept?.id || !dept?.name) {
       return res.status(400).json({ ok: false, error: 'بيانات المجلد غير مكتملة' });
@@ -312,8 +404,12 @@ app.post('/api/archive/departments', requireAdmin, async (req: Request, res: Res
   }
 });
 
-app.put('/api/archive/departments/:id', requireAdmin, async (req: Request, res: Response) => {
+app.put('/api/archive/departments/:id', requireAuth, async (req: AuthedRequest, res: Response) => {
   try {
+    const user = req.authUser!;
+    if (user.role !== 'admin' && !hasSectionAction(user, 'departments', 'edit')) {
+      return res.status(403).json({ ok: false, error: 'ليس لديك صلاحية تعديل المجلدات' });
+    }
     const { id } = req.params;
     const { name, orgDepartmentId, updatedBookPaths } = req.body as {
       name?: string;
@@ -363,8 +459,12 @@ app.put('/api/archive/departments/:id', requireAdmin, async (req: Request, res: 
   }
 });
 
-app.delete('/api/archive/departments/:id', requireAdmin, async (req: Request, res: Response) => {
+app.delete('/api/archive/departments/:id', requireAuth, async (req: AuthedRequest, res: Response) => {
   try {
+    const user = req.authUser!;
+    if (user.role !== 'admin' && !hasSectionAction(user, 'departments', 'delete')) {
+      return res.status(403).json({ ok: false, error: 'ليس لديك صلاحية حذف المجلدات' });
+    }
     const { id } = req.params;
     const ids = Array.isArray(req.body?.ids) ? req.body.ids : [id];
     const deleteSet = new Set(ids);
@@ -395,7 +495,11 @@ app.post('/api/archive/books', requireAuth, async (req: Request, res: Response) 
     const db = await readCentralArchive();
 
     if (authUser.role !== 'admin') {
-      if (!authUser.permissions.canArchiveBooks) {
+      const canCreateOrEditBook =
+        hasSectionAction(authUser, 'archive_books', 'create') ||
+        hasSectionAction(authUser, 'archive_books', 'edit') ||
+        authUser.permissions.canArchiveBooks;
+      if (!canCreateOrEditBook) {
         return res.status(403).json({ ok: false, error: 'ليس لديك صلاحية أرشفة الكتب' });
       }
       const allowedFolderIds = new Set(
@@ -443,8 +547,12 @@ app.delete('/api/archive/books/:id', requireAuth, async (req: Request, res: Resp
     const target = db.books.find((b) => b.id === id);
 
     if (authUser.role !== 'admin') {
-      if (!authUser.permissions.canArchiveBooks) {
-        return res.status(403).json({ ok: false, error: 'ليس لديك صلاحية إدارة الكتب المؤرشفة' });
+      const canDeleteBook =
+        hasSectionAction(authUser, 'archive_books', 'delete') ||
+        hasSectionAction(authUser, 'explorer', 'delete') ||
+        authUser.permissions.canDeleteSensitiveDocs;
+      if (!canDeleteBook) {
+        return res.status(403).json({ ok: false, error: 'ليس لديك صلاحية حذف الكتب المؤرشفة' });
       }
       const allowedFolderIds = new Set(
         getEffectiveAllowedFolderIds(authUser, db.departments)
@@ -470,9 +578,13 @@ app.delete('/api/archive/books/:id', requireAuth, async (req: Request, res: Resp
   }
 });
 
-// Letterhead template CRUD (Admin only)
-app.post('/api/archive/template', requireAdmin, async (req: Request, res: Response) => {
+// Letterhead template CRUD
+app.post('/api/archive/template', requireAuth, async (req: AuthedRequest, res: Response) => {
   try {
+    const user = req.authUser!;
+    if (user.role !== 'admin' && !hasSectionAction(user, 'template', 'create') && !hasSectionAction(user, 'template', 'edit')) {
+      return res.status(403).json({ ok: false, error: 'ليس لديك صلاحية تعديل أو رفع فورمة الكتاب الرسمي' });
+    }
     const tpl = { ...req.body, id: 'current_template' };
     if (tpl.pdfDataUrl) {
       tpl.pdfDataUrl = await persistDataUrlAttachment('template_pdf', tpl.pdfDataUrl);
@@ -489,8 +601,12 @@ app.post('/api/archive/template', requireAdmin, async (req: Request, res: Respon
   }
 });
 
-app.delete('/api/archive/template', requireAdmin, async (_req: Request, res: Response) => {
+app.delete('/api/archive/template', requireAuth, async (req: AuthedRequest, res: Response) => {
   try {
+    const user = req.authUser!;
+    if (user.role !== 'admin' && !hasSectionAction(user, 'template', 'delete')) {
+      return res.status(403).json({ ok: false, error: 'ليس لديك صلاحية حذف فورمة الكتاب الرسمي' });
+    }
     const db = await readCentralArchive();
     db.template = null;
     await writeCentralArchive(db);
@@ -500,9 +616,17 @@ app.delete('/api/archive/template', requireAdmin, async (_req: Request, res: Res
   }
 });
 
-// Issued books CRUD (Admin only)
-app.post('/api/archive/issued', requireAdmin, async (req: Request, res: Response) => {
+// Issued books CRUD
+app.post('/api/archive/issued', requireAuth, async (req: AuthedRequest, res: Response) => {
   try {
+    const user = req.authUser!;
+    if (
+      user.role !== 'admin' &&
+      !hasSectionAction(user, 'template', 'create') &&
+      !hasSectionAction(user, 'archive_books', 'create')
+    ) {
+      return res.status(403).json({ ok: false, error: 'ليس لديك صلاحية إنشاء وحفظ الكتب الصادرة' });
+    }
     const issued = { ...req.body };
     if (!issued?.id) return res.status(400).json({ ok: false, error: 'بيانات غير صالحة' });
     const db = await readCentralArchive();
@@ -514,8 +638,16 @@ app.post('/api/archive/issued', requireAdmin, async (req: Request, res: Response
   }
 });
 
-app.delete('/api/archive/issued/:id', requireAdmin, async (req: Request, res: Response) => {
+app.delete('/api/archive/issued/:id', requireAuth, async (req: AuthedRequest, res: Response) => {
   try {
+    const user = req.authUser!;
+    if (
+      user.role !== 'admin' &&
+      !hasSectionAction(user, 'template', 'delete') &&
+      !hasSectionAction(user, 'archive_books', 'delete')
+    ) {
+      return res.status(403).json({ ok: false, error: 'ليس لديك صلاحية حذف الكتب الصادرة' });
+    }
     const { id } = req.params;
     const db = await readCentralArchive();
     db.issuedBooks = db.issuedBooks.filter((b) => b.id !== id);
@@ -703,7 +835,7 @@ SD=<الدائرة في الترويسة>`;
           config.thinkingConfig = { thinkingLevel: attempt.thinkingLevel };
         }
 
-        const stream = await ai.models.generateContentStream({
+        const stream = await getAiClient().models.generateContentStream({
           model: attempt.model,
           contents: { parts },
           config,
@@ -848,7 +980,7 @@ app.post('/api/ocr', async (req: Request, res: Response) => {
 }`,
     });
 
-    const response = await ai.models.generateContent({
+    const response = await getAiClient().models.generateContent({
       model: 'gemini-4-hydrogen',
       contents: { parts },
       config: {
@@ -939,7 +1071,10 @@ app.post('/api/id-archive/extract-id-info', requireAuth, async (req: Request, re
    - في جواز السفر: استخرج رقم الجواز بوضوح (مثل A12345678).
    - في هوية الأحوال أو الإجازة أو بطاقة السكن: استخرج رقم الهوية / الوثيقة الرئيسي.
 3. "documentType": نوع الوثيقة باختصار (مثل: البطاقة الوطنية، جواز سفر، هوية أحوال، بطاقة سكن).
-4. "faceRotationsNeeded": مصفوفة أعداد صحيحة بنفس ترتيب الصور المرفقة (عدد عناصرها يساوي عدد الصور)، تمثل زاوية التدوير مع عقارب الساعة بالدرجات لتصبح الوثيقة والنص معتدلين تماماً للأعلى:
+4. "dateOfBirth": تاريخ الميلاد بصيغة YYYY-MM-DD بأرقام إنجليزية قياسية (أو "" إن لم يظهر).
+5. "expiryDate": تاريخ النفاذ/الانتهاء بصيغة YYYY-MM-DD بأرقام إنجليزية قياسية (أو "" إن لم يظهر).
+6. "nationality": الجنسية أو بلد الإصدار بالعربية (مثل: عراقي، تركي، ... أو "" إن لم يظهر).
+7. "faceRotationsNeeded": مصفوفة أعداد صحيحة بنفس ترتيب الصور المرفقة (عدد عناصرها يساوي عدد الصور)، تمثل زاوية التدوير مع عقارب الساعة بالدرجات لتصبح الوثيقة والنص معتدلين تماماً للأعلى:
    - 0 إذا كانت الصورة معتدلة أصلاً والنص وصورة الشخص للأعلى.
    - 90 إذا كانت الصورة مائلة 90 درجة عكس عقارب الساعة وتحتاج تدوير 90 درجة مع عقارب الساعة لتعتدل.
    - 180 إذا كانت الصورة مقلوبة رأساً على عقب.
@@ -957,6 +1092,9 @@ app.post('/api/id-archive/extract-id-info', requireAuth, async (req: Request, re
       fullName?: string;
       idNumber?: string;
       documentType?: string;
+      dateOfBirth?: string;
+      expiryDate?: string;
+      nationality?: string;
       faceRotationsNeeded?: number[];
     } | null = null;
     let lastErr: any = null;
@@ -965,7 +1103,7 @@ app.post('/api/id-archive/extract-id-info', requireAuth, async (req: Request, re
       const controller = new AbortController();
       const timeoutHandle = setTimeout(() => controller.abort(), 18000);
       try {
-        const response = await ai.models.generateContent({
+        const response = await getAiClient().models.generateContent({
           model: attempt.model,
           contents: { parts },
           config: {
@@ -978,6 +1116,9 @@ app.post('/api/id-archive/extract-id-info', requireAuth, async (req: Request, re
                 fullName: { type: Type.STRING, description: 'الاسم الثلاثي لصاحب الوثيقة' },
                 idNumber: { type: Type.STRING, description: 'رقم الهوية أو الرقم الوطني أو رقم الجواز' },
                 documentType: { type: Type.STRING, description: 'نوع الوثيقة' },
+                dateOfBirth: { type: Type.STRING, description: 'تاريخ الميلاد YYYY-MM-DD' },
+                expiryDate: { type: Type.STRING, description: 'تاريخ الانتهاء YYYY-MM-DD' },
+                nationality: { type: Type.STRING, description: 'الجنسية أو بلد الإصدار' },
                 faceRotationsNeeded: {
                   type: Type.ARRAY,
                   items: { type: Type.INTEGER },
@@ -1021,6 +1162,9 @@ app.post('/api/id-archive/extract-id-info', requireAuth, async (req: Request, re
         fullName: String(parsed.fullName || '').trim(),
         idNumber: normalizeArabicIndicDigits(String(parsed.idNumber || '')),
         documentType: String(parsed.documentType || '').trim(),
+        dateOfBirth: normalizeArabicIndicDigits(String(parsed.dateOfBirth || '')),
+        expiryDate: normalizeArabicIndicDigits(String(parsed.expiryDate || '')),
+        nationality: String(parsed.nationality || '').trim(),
         faceRotationsNeeded,
       },
     });
@@ -1043,8 +1187,12 @@ async function startServer() {
 
   if (!isProd) {
     const { createServer: createViteServer } = await import('vite');
+    const disableHmr = process.env.DISABLE_HMR === 'true';
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        ...(disableHmr ? { hmr: false, ws: false as const } : {}),
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);
@@ -1058,11 +1206,16 @@ async function startServer() {
     });
   }
 
-  app.listen(port, () => {
-    console.log(`Server running at http://localhost:${port}`);
+  const server = app.listen(Number(port), '0.0.0.0', () => {
+    console.log(`Server running at http://0.0.0.0:${port}`);
+  });
+  server.on('error', (err) => {
+    console.error('HTTP server listen error:', err);
+    process.exit(1);
   });
 }
 
 startServer().catch((err) => {
   console.error('Failed to start server:', err);
+  process.exit(1);
 });

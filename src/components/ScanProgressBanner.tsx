@@ -41,11 +41,11 @@ export const ScanProgressBanner: React.FC<ScanProgressBannerProps> = ({
       : 'معالجة الصورة وعرضها داخل البرنامج...';
 
   return (
-    <div className="p-4 rounded-xl bg-[#0a121e] border border-sky-500/40 shadow-lg shadow-sky-500/5 space-y-2.5">
+    <div className="p-4 rounded-xl bg-[#0a121e] border border-amber-500/40 shadow-lg shadow-amber-500/5 space-y-2.5">
       <div className="flex items-center justify-between gap-2 text-xs">
-        <div className="flex items-center gap-2 text-sky-300 font-bold">
-          <div className="w-7 h-7 rounded-lg bg-sky-500/20 flex items-center justify-center">
-            <Scan className="w-4 h-4 text-sky-400 animate-pulse" />
+        <div className="flex items-center gap-2 text-amber-300 font-bold">
+          <div className="w-7 h-7 rounded-lg bg-amber-500/20 flex items-center justify-center">
+            <Scan className="w-4 h-4 text-amber-400 animate-pulse" />
           </div>
           <div>
             <div className="text-white">{label}</div>
@@ -54,14 +54,14 @@ export const ScanProgressBanner: React.FC<ScanProgressBannerProps> = ({
         </div>
 
         <div className="flex items-center gap-2 font-mono text-xs font-bold text-amber-400">
-          <Loader2 className="w-3.5 h-3.5 animate-spin text-sky-400" />
+          <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-400" />
           <span>{progress}%</span>
         </div>
       </div>
 
       <div className="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden border border-slate-700/70">
         <div
-          className="h-full rounded-full bg-gradient-to-r from-sky-500 via-amber-400 to-emerald-400 transition-all duration-300 ease-out"
+          className="h-full rounded-full bg-gradient-to-r from-[#1b3a4b] via-amber-400 to-emerald-400 transition-all duration-300 ease-out"
           style={{ width: `${progress}%` }}
         />
       </div>

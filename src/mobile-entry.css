@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+html,
+body,
+#root {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  font-family: 'Cairo', system-ui, -apple-system, Tahoma, Arial, sans-serif;
+  background: #002920;
+  -webkit-tap-highlight-color: transparent;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Smooth, visible side scrollbar for Accounts / Transactions / lists */
+.cf-scroll {
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 201, 167, 0.55) transparent;
+}
+
+.cf-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.cf-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.cf-scroll::-webkit-scrollbar-thumb {
+  background: rgba(0, 201, 167, 0.55);
+  border-radius: 9999px;
+}
+
+.cf-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 201, 167, 0.8);
+}

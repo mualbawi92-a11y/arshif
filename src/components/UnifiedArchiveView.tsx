@@ -3,6 +3,7 @@ import { FolderArchive, Scan } from 'lucide-react';
 import { Department, IdArchiveDocument, OrgDepartment, SystemUser } from '../types';
 import { ArchiveBookView } from './ArchiveBookView';
 import { EmployeeWorkspaceView } from './EmployeeWorkspaceView';
+import { hasUnifiedPermission } from '../services/unifiedPermissions';
 
 export type UnifiedArchiveMode = 'transaction' | 'book';
 
@@ -30,8 +31,9 @@ export const UnifiedArchiveView: React.FC<UnifiedArchiveViewProps> = ({
   onNavigateToSettings,
 }) => {
   const isAdmin = currentUser.role === 'admin';
-  const canTransactions = isAdmin || Boolean(currentUser.permissions?.canArchiveDocuments);
-  const canBooks = isAdmin || Boolean(currentUser.permissions?.canArchiveBooks);
+  const canTransactions = isAdmin || hasUnifiedPermission(currentUser, 'archive_documents', 'view');
+  const canBooks = isAdmin || hasUnifiedPermission(currentUser, 'archive_books', 'view');
+  const canManageFolders = isAdmin || hasUnifiedPermission(currentUser, 'departments', 'view');
 
   const resolveMode = (preferred?: UnifiedArchiveMode): UnifiedArchiveMode => {
     if (preselectedDeptId && canBooks) return 'book';
@@ -47,7 +49,7 @@ export const UnifiedArchiveView: React.FC<UnifiedArchiveViewProps> = ({
   }, [preselectedDeptId, initialMode, canTransactions, canBooks]);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 w-full max-w-[1240px] mx-auto">
       {canTransactions && canBooks && (
         <div className="bg-[#142238] border border-slate-800 rounded-2xl p-2 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2 flex-1">
@@ -102,7 +104,7 @@ export const UnifiedArchiveView: React.FC<UnifiedArchiveViewProps> = ({
           orgDepartments={orgDepartments}
           departments={departments}
           preselectedDeptId={preselectedDeptId}
-          canManageFolders={isAdmin}
+          canManageFolders={canManageFolders}
           onRefresh={onRefresh}
           onNavigateToDepartments={onNavigateToDepartments}
           onNavigateToExplorer={onNavigateToExplorer}
